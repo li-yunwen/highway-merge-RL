@@ -1,0 +1,121 @@
+% Compile with LuaLaTeX. The figure is drawn directly in TikZ.
+\documentclass[12pt,a4paper]{article}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=16pt,headsep=16pt]{geometry}
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\babelfont{rm}{TeX Gyre Termes}
+\babelfont{sf}{TeX Gyre Heros}
+\usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{float}
+\usepackage[font=small]{caption}
+\captionsetup{figurename=Figure,labelsep=period,justification=centering,skip=6pt}
+\usepackage{fancyhdr}
+% Fill in the three header fields below (left, center, right).
+\newcommand{\headerleft}{Deep Reinforcement Learning}
+\newcommand{\headerright}{2026-Fall}
+\newcommand{\headercenter}{Project Topic}
+\newcommand{\teammates}{Team members: Yunwen LI (2026310804)}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\normalfont\small\color{black}\headerleft}
+\fancyhead[C]{\normalfont\small\color{black}\headercenter}
+\fancyhead[R]{\normalfont\small\color{black}\headerright}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setstretch{1.3}
+\setlength{\textfloatsep}{12pt}
+\setlength{\intextsep}{12pt}
+\setlength{\emergencystretch}{1em}
+
+\newcommand{\proposalheading}[1]{%
+  \par\addvspace{10pt}%
+  \noindent{\bfseries #1}\par\nobreak\vspace{3pt}%
+  \noindent\ignorespaces
+}
+
+% Grayscale vector artwork for an academic, print-friendly figure.
+\definecolor{road}{gray}{0.95}
+\definecolor{edge}{gray}{0.35}
+\definecolor{traffic}{gray}{0.76}
+\definecolor{ego}{gray}{0.32}
+
+\newcommand{\vehicle}[4]{%
+  \begin{scope}[shift={(#1,#2)},rotate=#3]
+    \filldraw[fill=#4,draw=black,line width=0.45pt]
+      (-0.63,-0.28) rectangle (0.63,0.28);
+    \fill[white,opacity=0.65] (0.15,-0.20) rectangle (0.35,0.20);
+    \fill[white,opacity=0.35] (-0.39,-0.20) rectangle (-0.22,0.20);
+  \end{scope}%
+}
+
+\begin{document}
+\color{black}
+\begin{center}
+  {\bfseries\fontsize{18}{25}\selectfont
+    Decision-Making for Highway Merging}\par
+  \vspace{10pt}
+  {\teammates}\par
+\end{center}
+\vspace{4pt}
+
+\proposalheading{1\quad Project Objective}
+This project investigates highway merging in mixed traffic, as illustrated in Fig.~\ref{fig:merging}. An ego vehicle must select an appropriate gap and adjust its speed to enter the target lane safely and efficiently. We will examine whether RL can learn to wait, yield, and merge under varying traffic densities and driver behaviors.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\rmfamily\small,>=Latex]
+  % Highway and entrance ramp (schematic, not a simulation result).
+  \fill[road] (0,1.0) rectangle (14,3.8);
+  \fill[road]
+    (0,-1.8) -- (3.7,-1.8)
+    .. controls (8,-1.8) and (10,1.0) .. (11.5,1.0)
+    -- (6.7,1.0)
+    .. controls (5.2,-0.3) and (4,-0.4) .. (3.5,-0.4)
+    -- (0,-0.4) -- cycle;
+  \draw[edge,line width=0.8pt] (0,3.8) -- (14,3.8);
+  \draw[edge,dashed,dash pattern=on 7pt off 5pt,line width=0.8pt]
+    (0,2.4) -- (14,2.4);
+  \draw[edge,line width=0.8pt] (0,1.0) -- (6.7,1.0);
+  \draw[edge,dashed,dash pattern=on 5pt off 5pt,line width=0.8pt]
+    (6.7,1.0) -- (11.5,1.0);
+  \draw[edge,line width=0.8pt] (11.5,1.0) -- (14,1.0);
+  \draw[edge,line width=0.8pt]
+    (0,-0.4) -- (3.5,-0.4)
+    .. controls (4,-0.4) and (5.2,-0.3) .. (6.7,1.0);
+  \draw[edge,line width=0.8pt]
+    (0,-1.8) -- (3.7,-1.8)
+    .. controls (8,-1.8) and (10,1.0) .. (11.5,1.0);
+
+  % A gap between the front and rear vehicles in the target lane.
+  \filldraw[fill=white,draw=black,dashed,line width=0.45pt]
+    (4.4,1.13) rectangle (9.7,2.27);
+  \node[text=black,font=\rmfamily\footnotesize] at (7.1,2.02) {Target gap};
+
+  \vehicle{1.9}{3.1}{0}{traffic}
+  \vehicle{7.8}{3.1}{0}{traffic}
+  \vehicle{2.6}{1.7}{0}{traffic}
+  \vehicle{11.5}{1.7}{0}{traffic}
+  \vehicle{4.6}{-0.96}{14}{ego}
+  \node[above,text=black,font=\rmfamily\footnotesize] at (4.0,-0.35) {Ego vehicle};
+  \draw[black,line width=0.4pt] (4.2,-0.48) -- (4.45,-0.69);
+
+  % Candidate merging trajectory: the task to be learned, not a claimed result.
+  \draw[->,black,line width=1pt,dashed]
+    (5.28,-0.77) .. controls (6.7,-0.3) and (7.0,1.7) .. (9.1,1.7);
+  \node[text=black] at (1.0,4.16) {Highway};
+  \node[text=black] at (0.9,-1.1) {On-ramp};
+  \draw[->,edge,line width=1pt] (12.6,3.1) -- (13.6,3.1);
+  \node[above,text=black,font=\rmfamily\footnotesize] at (12.9,3.25) {Traffic flow};
+\end{tikzpicture}
+\caption{Highway merging in the intended 2D simulation setting. The dark vehicle is the ego vehicle; the dashed arrow indicates a candidate merging path.}
+\label{fig:merging}
+\end{figure}
+
+\proposalheading{2\quad Simulation Setting}
+Experiments will use a top-down 2D traffic simulator of the kind illustrated in Fig.~\ref{fig:merging}, with a kinematic bicycle model and simulated surrounding drivers. The agent will observe numerical vehicle states, including relative positions and velocities. \textcolor{blue}{The scope is state-based decision-making with top-down 2D animations; it excludes 3D rendering, camera or LiDAR perception.}
+
+\end{document}
