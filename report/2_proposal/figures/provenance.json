@@ -1,0 +1,105 @@
+[
+  {
+    "asset": "wang2017_ramp.pdf",
+    "source": "wang2017_itsc.pdf",
+    "url": "https://doi.org/10.1109/ITSC.2017.8317735",
+    "authors": "Pin Wang and Ching-Yao Chan",
+    "figure": "4",
+    "page": 5,
+    "bbox_points": [
+      45,
+      146,
+      294,
+      288
+    ],
+    "description": "Simulated ramp and aerial image of its real-world location",
+    "source_sha256": "cf0dfdd43e2720d6ac1e4380bb0ccb6f918ab2775988b8d83c7340550c21aecd",
+    "modifications": "Cropped to figure artwork; caption excluded; original colors retained"
+  },
+  {
+    "asset": "wang2017_architecture.pdf",
+    "source": "wang2017_itsc.pdf",
+    "url": "https://doi.org/10.1109/ITSC.2017.8317735",
+    "authors": "Pin Wang and Ching-Yao Chan",
+    "figure": "1",
+    "page": 3,
+    "bbox_points": [
+      317,
+      488,
+      575,
+      647
+    ],
+    "description": "History representation and Q-learning architecture",
+    "source_sha256": "cf0dfdd43e2720d6ac1e4380bb0ccb6f918ab2775988b8d83c7340550c21aecd",
+    "modifications": "Cropped to figure artwork; caption excluded; original colors retained"
+  },
+  {
+    "asset": "bouton2019_trajectory.pdf",
+    "source": "bouton2019_itsc.pdf",
+    "url": "https://doi.org/10.1109/ITSC.2019.8916924",
+    "authors": "Maxime Bouton et al.",
+    "figure": "4",
+    "page": 6,
+    "bbox_points": [
+      52,
+      568,
+      301,
+      738
+    ],
+    "description": "Six snapshots of a learned merging trajectory, including legend",
+    "source_sha256": "73231b80cc4a8ef5f4fe4e7c0281fcff16908a6c9f527bc1a3bc308bc153e08e",
+    "modifications": "Cropped to figure artwork; caption excluded; original colors retained"
+  },
+  {
+    "asset": "triest2020_observation.pdf",
+    "source": "triest2020_iv.pdf",
+    "url": "https://doi.org/10.1109/IV47402.2020.9304841",
+    "authors": "Samuel Triest, Adam Villaflor, and John M. Dolan",
+    "figure": "2",
+    "page": 3,
+    "bbox_points": [
+      54,
+      654,
+      298,
+      739
+    ],
+    "description": "Observed vehicles and candidate merging gaps",
+    "source_sha256": "5dc3d6b06763fe0fe3b46d801bfbde8f9b65e853720665ee4868b59641002d33",
+    "modifications": "Cropped to figure artwork; caption excluded; original colors retained"
+  },
+  {
+    "asset": "wang2018_qfunction.pdf",
+    "source": "wang2018.pdf",
+    "url": "https://arxiv.org/pdf/1803.09203",
+    "authors": "Pin Wang and Ching-Yao Chan",
+    "figure": "1",
+    "page": 5,
+    "bbox_points": [
+      310,
+      500,
+      540,
+      619
+    ],
+    "description": "Quadratic Q-function approximation for continuous acceleration",
+    "source_sha256": "e5eb77ea1f84f9017ae186992fd23a426ffe04993f0945fe3c8cc1f47d0569a7",
+    "modifications": "Cropped to figure artwork; caption excluded; original colors retained"
+  },
+  {
+    "asset": "chen2023_framework.pdf",
+    "source": "chen2023.pdf",
+    "url": "https://doi.org/10.1109/TITS.2023.3285442",
+    "authors": "Dong Chen et al.",
+    "figure": "2",
+    "page": 3,
+    "bbox_points": [
+      323,
+      647,
+      553,
+      737
+    ],
+    "description": "Multi-agent decisions, safety supervisor, and low-level control",
+    "publication": "IEEE Transactions on Intelligent Transportation Systems, 24(11):11623-11638, 2023",
+    "source_sha256": "6d3aa4e39255b07d839146923a00c86ca8fe3fcf0c9478d9fe8df0379bdc9aa8",
+    "modifications": "Cropped to figure artwork; caption excluded; original colors retained"
+  }
+]

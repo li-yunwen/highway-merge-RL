@@ -1,0 +1,251 @@
+% Build: run `make` in this directory (requires LuaLaTeX and latexmk).
+% This template contains exactly 10 slides, including title and references.
+% Replace bracketed placeholders with your own content; no project claims,
+% methods, results, or citations have been supplied.
+\documentclass[11pt,aspectratio=169,t]{beamer}
+
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\setsansfont{TeX Gyre Heros}
+\setmainfont{TeX Gyre Termes}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+% Metadata adapted from ../1_topic/project_topic.tex.
+\newcommand{\coursename}{Deep Reinforcement Learning}
+\newcommand{\submissiontype}{Project Proposal}
+\newcommand{\semester}{2026-Fall}
+\newcommand{\teammates}{Team members: Yunwen LI (2026310804)}
+\title[Project Proposal]{[Project Title]}
+\subtitle{Project Proposal}
+\author[Yunwen LI]{\teammates}
+\institute{\coursename}
+\date{\semester}
+
+% Restrained, opaque black-and-white presentation style.
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamercolor{title}{fg=black}
+\setbeamercolor{subtitle}{fg=black}
+\setbeamercolor{author}{fg=black}
+\setbeamercolor{institute}{fg=black}
+\setbeamercolor{date}{fg=black}
+\setbeamercolor{metadata}{fg=black,bg=white}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\large}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small}
+\setbeamerfont{metadata}{size=\scriptsize}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\small\textbullet}
+\setbeamertemplate{itemize subitem}{\textendash}
+\setbeamertemplate{caption}[numbered]
+\hypersetup{colorlinks=false,pdfborder={0 0 0}}
+
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=6mm,dp=2mm]{metadata}
+    \usebeamerfont{metadata}%
+    \hspace*{10mm}%
+    \begin{minipage}{\dimexpr\paperwidth-20mm\relax}
+      \makebox[0.3333\linewidth][l]{\coursename}%
+      \makebox[0.3333\linewidth][c]{\submissiontype}%
+      \makebox[0.3333\linewidth][r]{\semester}%
+    \end{minipage}%
+  \end{beamercolorbox}%
+  \hspace*{10mm}\rule{\dimexpr\paperwidth-20mm\relax}{0.4pt}\par
+}
+
+\setbeamertemplate{footline}{%
+  \hspace*{10mm}\rule{\dimexpr\paperwidth-20mm\relax}{0.4pt}\par
+  \begin{beamercolorbox}[wd=\paperwidth,ht=4mm,dp=3mm]{metadata}
+    \usebeamerfont{metadata}%
+    \hfill
+    \insertframenumber\,/\,\inserttotalframenumber\hspace*{10mm}
+  \end{beamercolorbox}%
+}
+
+% Reusable neutral placeholders. Heights should fit the available slide area.
+\newcommand{\placeholder}[1]{\textit{[#1]}}
+\newcommand{\figureplaceholder}[2][30mm]{%
+  \begingroup
+  \setlength{\fboxsep}{3mm}%
+  \noindent\fbox{%
+    \begin{minipage}[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \centering\small\placeholder{#2}
+    \end{minipage}}%
+  \endgroup
+}
+\newcommand{\slidelabel}[1]{\par{\small\bfseries #1}\par\medskip}
+
+\begin{document}
+
+% 1 / 10 -- Title. Retain the same header and footer throughout the deck.
+\begin{frame}[c]
+  \titlepage
+\end{frame}
+
+\section{Motivation}
+
+% 2 / 10 -- Establish context without introducing the proposed solution.
+\begin{frame}{Motivation: Background and Significance}
+  \slidelabel{Context}
+  \begin{itemize}
+    \setlength{\itemsep}{5mm}
+    \item \placeholder{Introduce the broader research setting.}
+    \item \placeholder{Explain why the problem merits investigation.}
+    \item \placeholder{Identify the practical or scientific significance.}
+  \end{itemize}
+  \vfill
+  \small\placeholder{Add a supporting citation where appropriate.}
+\end{frame}
+
+% 3 / 10 -- Example layout combining text with a future figure.
+\begin{frame}{Motivation: Problem and Research Gap}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \slidelabel{Problem}
+      \placeholder{Define the specific problem and its scope.}
+      \bigskip
+
+      \slidelabel{Unresolved challenge}
+      \placeholder{Explain the limitation that motivates this proposal.}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \figureplaceholder[34mm]{Insert a motivating figure or schematic.}
+      \smallskip
+
+      {\footnotesize\placeholder{Figure caption and source.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Related Works}
+
+% 4 / 10 -- Replace entries with real literature and verified citations.
+\begin{frame}{Related Works: Literature Overview}
+  \slidelabel{Representative studies}
+  {\small
+  \renewcommand{\arraystretch}{1.6}
+  \begin{tabularx}{\textwidth}{@{}lXXX@{}}
+    \toprule
+    Study & Main approach & Contribution & Limitation \\
+    \midrule
+    {[Reference 1]} & {[Approach]} & {[Contribution]} & {[Limitation]} \\
+    {[Reference 2]} & {[Approach]} & {[Contribution]} & {[Limitation]} \\
+    {[Reference 3]} & {[Approach]} & {[Contribution]} & {[Limitation]} \\
+    \bottomrule
+  \end{tabularx}}
+  \vfill
+  \small\placeholder{Summarize the main pattern across these studies.}
+\end{frame}
+
+% 5 / 10 -- Synthesize the literature rather than repeat the table.
+\begin{frame}{Related Works: Positioning the Proposal}
+  \slidelabel{What is established}
+  \placeholder{Summarize the relevant findings supported by prior work.}
+  \bigskip
+
+  \slidelabel{What remains unresolved}
+  \placeholder{Identify a specific gap, with supporting references.}
+  \bigskip
+
+  \slidelabel{Proposed contribution}
+  \placeholder{Explain how the proposed study addresses that gap.}
+\end{frame}
+
+\section{Objective}
+
+% 6 / 10 -- State a precise question and a small set of concrete objectives.
+\begin{frame}{Objective: Research Question and Scope}
+  \slidelabel{Research question}
+  \placeholder{State one precise and answerable research question.}
+  \bigskip
+
+  \slidelabel{Specific objectives}
+  \begin{enumerate}
+    \setlength{\itemsep}{3mm}
+    \item \placeholder{First concrete objective.}
+    \item \placeholder{Second concrete objective.}
+    \item \placeholder{Third concrete objective.}
+  \end{enumerate}
+  \vfill
+  \small\textbf{Scope:} \placeholder{State the boundaries and key assumptions.}
+\end{frame}
+
+% 7 / 10 -- A method layout, still part of the Objective section.
+\begin{frame}{Objective: Proposed Approach}
+  \figureplaceholder[25mm]{Insert a diagram of the proposed workflow.}
+  \bigskip
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.30\textwidth}
+      \slidelabel{Inputs and setting}
+      \small\placeholder{Specify the required inputs and study setting.}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \slidelabel{Method}
+      \small\placeholder{Describe the central methodological idea.}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \slidelabel{Validation}
+      \small\placeholder{Outline how the approach will be assessed.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Expected Outcome}
+
+% 8 / 10 -- Describe intended deliverables without implying achieved results.
+\begin{frame}{Expected Outcome: Deliverables}
+  \slidelabel{Anticipated findings}
+  \placeholder{Describe the insight the study is expected to provide.}
+  \bigskip
+
+  {\small
+  \renewcommand{\arraystretch}{1.6}
+  \begin{tabularx}{\textwidth}{@{}lXX@{}}
+    \toprule
+    Deliverable & Description & Completion criterion \\
+    \midrule
+    {[Deliverable 1]} & {[Planned artifact]} & {[Acceptance criterion]} \\
+    {[Deliverable 2]} & {[Planned artifact]} & {[Acceptance criterion]} \\
+    {[Deliverable 3]} & {[Planned artifact]} & {[Acceptance criterion]} \\
+    \bottomrule
+  \end{tabularx}}
+\end{frame}
+
+% 9 / 10 -- Define evidence of success; do not insert fabricated results.
+\begin{frame}{Expected Outcome: Evaluation and Feasibility}
+  \slidelabel{Evaluation criteria}
+  \begin{itemize}
+    \setlength{\itemsep}{3mm}
+    \item \placeholder{Specify the primary metric and its interpretation.}
+    \item \placeholder{Identify the comparison baseline or reference condition.}
+    \item \placeholder{Describe the evaluation protocol and success criterion.}
+  \end{itemize}
+  \bigskip
+
+  \slidelabel{Feasibility and limitations}
+  \placeholder{State the main resource constraint, risk, and contingency.}
+\end{frame}
+
+\section{References}
+
+% 10 / 10 -- Plain placeholders avoid inventing sources. Replace these with
+% complete bibliographic entries, or use thebibliography and \cite commands.
+\begin{frame}{References}
+  \begin{enumerate}
+    \setlength{\itemsep}{6mm}
+    \item \placeholder{Author(s). Title. Venue, year. DOI or URL.}
+    \item \placeholder{Author(s). Title. Venue, year. DOI or URL.}
+    \item \placeholder{Author(s). Title. Venue, year. DOI or URL.}
+  \end{enumerate}
+  \vfill
+  \small\placeholder{Include only sources cited in the presentation.}
+\end{frame}
+
+\end{document}

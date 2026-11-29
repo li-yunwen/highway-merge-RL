@@ -1,7 +1,10 @@
 % Build: run `make` in this directory (requires LuaLaTeX and latexmk).
-% This template contains exactly 10 slides, including title and references.
-% Replace bracketed placeholders with your own content; no project claims,
-% methods, results, or citations have been supplied.
+% Visual proposal revision: 10 slides, including title and references.
+% The original unfilled source is retained in proposal_template.tex.
+% Local evidence checked against README.md, highway_rl/env.py,
+% highway_rl/train.py, and outputs/policy_audit/audit.json.
+% Candidate approaches and their evaluation are described in the proposal.
+% The base ego dynamics have no acceleration actuator-lag state.
 \documentclass[11pt,aspectratio=169,t]{beamer}
 
 \usepackage{fontspec}
@@ -10,19 +13,27 @@
 \setmainfont{TeX Gyre Termes}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\definecolor{emphasisblue}{HTML}{174A8B}
+\newcommand{\keyterm}[1]{\textcolor{emphasisblue}{#1}}
 
 % Metadata adapted from ../1_topic/project_topic.tex.
 \newcommand{\coursename}{Deep Reinforcement Learning}
 \newcommand{\submissiontype}{Project Proposal}
 \newcommand{\semester}{2026-Fall}
 \newcommand{\teammates}{Team members: Yunwen LI (2026310804)}
-\title[Project Proposal]{[Project Title]}
+\title[History-Aware Highway Merging]{\texorpdfstring{History-Aware Reinforcement Learning\\[1mm]{\mdseries\fontsize{15}{20}\selectfont for Highway Merging under Driver Uncertainty}}{History-Aware Reinforcement Learning for Highway Merging under Driver Uncertainty}}
 \subtitle{Project Proposal}
 \author[Yunwen LI]{\teammates}
 \institute{\coursename}
 \date{\semester}
 
-% Restrained, opaque black-and-white presentation style.
+% Opaque white background, black body text, and one restrained blue accent.
 \usetheme{default}
 \usefonttheme{professionalfonts}
 \setbeamercolor{normal text}{fg=black,bg=white}
@@ -34,7 +45,11 @@
 \setbeamercolor{institute}{fg=black}
 \setbeamercolor{date}{fg=black}
 \setbeamercolor{metadata}{fg=black,bg=white}
-\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=black}
+\setbeamercolor{bibliography entry note}{fg=black}
+\setbeamerfont{title}{size*={17}{22},series=\bfseries}
 \setbeamerfont{subtitle}{size=\large}
 \setbeamerfont{frametitle}{size=\Large,series=\bfseries}
 \setbeamerfont{framesubtitle}{size=\small}
@@ -44,6 +59,7 @@
 \setbeamertemplate{itemize item}{\small\textbullet}
 \setbeamertemplate{itemize subitem}{\textendash}
 \setbeamertemplate{caption}[numbered]
+\setbeamertemplate{bibliography item}[text]
 \hypersetup{colorlinks=false,pdfborder={0 0 0}}
 
 \setbeamertemplate{headline}{%
@@ -63,189 +79,507 @@
   \hspace*{10mm}\rule{\dimexpr\paperwidth-20mm\relax}{0.4pt}\par
   \begin{beamercolorbox}[wd=\paperwidth,ht=4mm,dp=3mm]{metadata}
     \usebeamerfont{metadata}%
-    \hspace*{10mm}\teammates\hfill
+    \hfill
     \insertframenumber\,/\,\inserttotalframenumber\hspace*{10mm}
   \end{beamercolorbox}%
 }
 
-% Reusable neutral placeholders. Heights should fit the available slide area.
-\newcommand{\placeholder}[1]{\textit{[#1]}}
-\newcommand{\figureplaceholder}[2][30mm]{%
-  \begingroup
-  \setlength{\fboxsep}{3mm}%
-  \noindent\fbox{%
-    \begin{minipage}[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
-      \centering\small\placeholder{#2}
-    \end{minipage}}%
-  \endgroup
-}
 \newcommand{\slidelabel}[1]{\par{\small\bfseries #1}\par\medskip}
+\newcommand{\sourcenote}[1]{\par\vfill{\scriptsize\raggedright #1\par}}
+\newcommand{\figurecredit}[1]{\par{\fontsize{6}{7.2}\selectfont\raggedright #1\par}}
+\newcommand{\paperfigure}[3]{%
+  \begin{minipage}[c][#2][c]{\linewidth}
+    \centering\includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}%
+  \end{minipage}\par\smallskip
+  \figurecredit{#3}%
+}
+\tikzset{
+  flow/.style={draw,align=center,fill=white,minimum height=10mm,
+    font=\sffamily\footnotesize},
+  car/.style={draw,fill=white,minimum width=9mm,minimum height=4.5mm},
+  link/.style={->,>=Latex,line width=0.6pt}
+}
 
 \begin{document}
 
 % 1 / 10 -- Title. Retain the same header and footer throughout the deck.
 \begin{frame}[c]
-  \titlepage
+  \centering
+  \begin{minipage}{0.96\textwidth}
+    \centering
+    {\usebeamerfont{title}\inserttitle\par}
+    \vspace{4mm}
+    {\normalsize\insertsubtitle\par}
+    \vspace{9mm}
+    {\small\insertauthor\par}
+    \vspace{3mm}
+    {\footnotesize\insertinstitute\enspace\textbullet\enspace\insertdate\par}
+  \end{minipage}
 \end{frame}
 
 \section{Motivation}
 
-% 2 / 10 -- Establish context without introducing the proposed solution.
+% 2 / 10 -- Internet-sourced figure, with the paper's original colors.
 \begin{frame}{Motivation: Background and Significance}
-  \slidelabel{Context}
-  \begin{itemize}
-    \setlength{\itemsep}{5mm}
-    \item \placeholder{Introduce the broader research setting.}
-    \item \placeholder{Explain why the problem merits investigation.}
-    \item \placeholder{Identify the practical or scientific significance.}
+  \begin{itemize}\small
+    \setlength{\itemsep}{1mm}
+    \item \textbf{Self-driving vehicles} must negotiate road space with human drivers.
+    \item \textbf{Merging} requires anticipating who will yield, beyond lane following~\cite{bouton2019}.
+    \item \textbf{Why RL:} Learn actions that create or exploit safe gaps in changing traffic~\cite{wang2017}.
   \end{itemize}
-  \vfill
-  \small\placeholder{Add a supporting citation where appropriate.}
-\end{frame}
-
-% 3 / 10 -- Example layout combining text with a future figure.
-\begin{frame}{Motivation: Problem and Research Gap}
+  \vspace{1mm}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \slidelabel{Problem}
-      \placeholder{Define the specific problem and its scope.}
-      \bigskip
-
-      \slidelabel{Unresolved challenge}
-      \placeholder{Explain the limitation that motivates this proposal.}
+    \begin{column}{0.40\textwidth}
+      \paperfigure{wang2017_ramp.pdf}{31mm}{Wang \& Chan (2017),
+        Fig. 4~\cite{wang2017}. Simulation and real-world ramp location.}
     \end{column}
-    \begin{column}{0.47\textwidth}
-      \figureplaceholder[34mm]{Insert a motivating figure or schematic.}
-      \smallskip
-
-      {\footnotesize\placeholder{Figure caption and source.}}
+    \begin{column}{0.56\textwidth}
+      \slidelabel{A sequential decision problem}
+      \begin{itemize}\small
+        \setlength{\itemsep}{3mm}
+        \item Coordinate \textbf{speed and steering}.
+        \item Reach the target lane \textbf{without collisions}.
+        \item Adapt to \textbf{other drivers' reactions}.~\cite{bouton2019}
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
-\section{Related Works}
+\section{Simulation Setup}
 
-% 4 / 10 -- Replace entries with real literature and verified citations.
-\begin{frame}{Related Works: Literature Overview}
-  \slidelabel{Representative studies}
-  {\small
-  \renewcommand{\arraystretch}{1.6}
-  \begin{tabularx}{\textwidth}{@{}lXXX@{}}
-    \toprule
-    Study & Main approach & Contribution & Limitation \\
-    \midrule
-    {[Reference 1]} & {[Approach]} & {[Contribution]} & {[Limitation]} \\
-    {[Reference 2]} & {[Approach]} & {[Contribution]} & {[Limitation]} \\
-    {[Reference 3]} & {[Approach]} & {[Contribution]} & {[Limitation]} \\
-    \bottomrule
-  \end{tabularx}}
-  \vfill
-  \small\placeholder{Summarize the main pattern across these studies.}
+% 3 / 10 -- The physical model is distinct from the candidate RL interfaces.
+% Known CoG-referenced kinematics match VehicleModel.dynamics().
+\begin{frame}{Simulation Setup: Bicycle Dynamics}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      {\small\bfseries Vehicle geometry\par}
+      \centering
+      \begin{tikzpicture}[x=0.93cm,y=0.93cm,>=Latex,font=\sffamily\scriptsize]
+        \path[use as bounding box] (0,0) rectangle (6.3,2.7);
+        \draw[->] (0.3,0.3) -- (1.15,0.3) node[right] {$X$};
+        \draw[->] (0.3,0.3) -- (0.3,1.15) node[above] {$Y$};
+        \draw[dashed] (2.8,1.45) -- (5.8,1.45);
+        \begin{scope}[shift={(2.8,1.45)},rotate=20]
+          \draw[fill=lightgray] (-1.65,-0.45) rectangle (1.85,0.45);
+          \draw[dashed] (-1.9,0) -- (2.6,0);
+          \draw[thick] (-1.3,0) -- (1.5,0);
+          \draw[fill=black] (-1.62,-0.09) rectangle (-0.98,0.09);
+          \begin{scope}[shift={(1.5,0)},rotate=27]
+            \draw[fill=black] (-0.32,-0.09) rectangle (0.32,0.09);
+          \end{scope}
+          \draw[->] (2.2,0) arc[start angle=0,end angle=27,radius=0.7];
+          \node at (2.4,0.27) {$\delta$};
+          \fill (0,0) circle (1.8pt);
+          \node[anchor=east] at (-0.3,0.8) {CoG};
+          \draw (-0.3,0.6) -- (0,0);
+          \draw[->,thick] (0,0) -- (0.9,0) node[above] {$v_x$};
+          \draw[<->] (-1.3,-0.8) -- node[below] {$l_r$} (0,-0.8);
+          \draw[<->] (0,-0.8) -- node[below] {$l_f$} (1.5,-0.8);
+          \draw[dotted] (-1.3,-0.2) -- (-1.3,-0.85);
+          \draw[dotted] (0,-0.2) -- (0,-0.85);
+          \draw[dotted] (1.5,-0.2) -- (1.5,-0.85);
+        \end{scope}
+        \draw[->] (5.25,1.45) arc[start angle=0,end angle=20,radius=2.45];
+        \node at (5.6,1.88) {$\psi$};
+      \end{tikzpicture}\par
+      {\footnotesize CoG: center of gravity; $L=l_f+l_r$.\par}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      {\small\bfseries Ego-vehicle state\par}
+      \vspace{1mm}
+      {\normalsize $s=(x,y,\psi,v_x,\delta)$\par}
+      {\footnotesize Position, heading, speed, and steering angle.\par}
+      \vspace{3mm}
+      {\small\bfseries Physical vehicle inputs\par}
+      \vspace{1mm}
+      {\normalsize $u_t=(a_t,\omega_{\delta,t})$\par}
+      {\footnotesize Acceleration and steering rate.\par}
+    \end{column}
+  \end{columns}
+  \par\vspace{1mm}
+  \hrule height 0.3pt
+  \vspace{4mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.27\textwidth}
+      {\footnotesize\bfseries Heading\par}
+      \vspace{1mm}
+      {\footnotesize $\displaystyle\dot\psi=\frac{v_x}{L}\tan\delta$\par
+        \vspace{1mm}$v_y=l_r\dot\psi$\par}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      {\footnotesize\bfseries Position at CoG\par}
+      \vspace{1mm}
+      {\footnotesize $\dot x=v_x\cos\psi-v_y\sin\psi$\par
+        \vspace{1mm}$\dot y=v_x\sin\psi+v_y\cos\psi$\par}
+    \end{column}
+    \begin{column}{0.27\textwidth}
+      {\footnotesize\bfseries Speed and steering\par}
+      \vspace{1mm}
+      {\footnotesize $\dot v_x=a$\par
+        \vspace{1mm}$\dot\delta=\omega_\delta$\par}
+    \end{column}
+  \end{columns}
+  \sourcenote{Kinematic bicycle dynamics:
+    \href{https://github.com/idsc-frazzoli/dg-commons/blob/54d1645c068285eef5eb37e2a034cc7ee48713d4/src/dg_commons/sim/models/vehicle.py}{dg-commons VehicleModel}.}
 \end{frame}
 
-% 5 / 10 -- Synthesize the literature rather than repeat the table.
-\begin{frame}{Related Works: Positioning the Proposal}
-  \slidelabel{What is established}
-  \placeholder{Summarize the relevant findings supported by prior work.}
-  \bigskip
+% 4 / 10 -- Policy observations and hidden information.
+\begin{frame}{Simulation Setup: Observability}
+  \noindent
+  {\footnotesize Policy input at decision step $t$:\quad
+    $o_t=\big[\text{ego/lane features},\;
+      (\Delta s_i,\Delta d_i,\Delta v_i,m_i)_{i=1}^{K}\big]$\par}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      {\small\bfseries Neighbor features\par}
+      \smallskip
+      \centering
+      \begin{tikzpicture}[x=0.90cm,y=0.62cm,font=\sffamily\scriptsize]
+        \fill[lightgray] (0,0.2) rectangle (7.3,1.9);
+        \draw (0,0.2) -- (7.3,0.2);
+        \draw[dashed] (0,1.05) -- (7.3,1.05);
+        \draw (0,1.9) -- (7.3,1.9);
+        \draw[dashed,thick] (1.3,0.05) rectangle (6,2.1);
+        \node[car,dashed] at (0.55,1.5) {};
+        \node[car,dashed] at (6.8,1.5) {};
+        \foreach \x in {2.25,5.0}{\node[car] at (\x,1.5) {};}
+        \node[car,fill=black] at (3.65,0.6) {};
+        \node[text=white,font=\sffamily\tiny] at (3.65,0.6) {Ego};
+        \draw[<->,>=Latex] (1.3,-0.25) -- node[below]
+          {$|\Delta s_i|\leq40\,\mathrm{m}$} (6,-0.25);
+      \end{tikzpicture}\par
+      \smallskip
+      {\footnotesize
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabularx}{\linewidth}{@{}L{11mm}Y@{}}
+        $\Delta s_i$ & Longitudinal offset from ego \\
+        $\Delta d_i$ & Lateral offset from ego \\
+        $\Delta v_i$ & Relative longitudinal velocity \\
+        $m_i$ & $1$: observed vehicle, $0$: empty slot
+      \end{tabularx}\par}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      {\small\bfseries Available to the policy\par}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{1mm}
+        \item Ego longitudinal velocity and steering
+        \item Lateral and heading errors to lane
+        \item Neighbor features listed at left
+      \end{itemize}
+      \medskip
+      {\small\bfseries Not observed by the policy\par}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{1mm}
+        \item Desired speeds and driver intentions
+        \item Future actions and trajectories
+        \item Vehicles outside range or omitted
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \sourcenote{$i=1,\ldots,K$ indexes the $K$ neighbor slots.
+    Offsets follow road coordinates. Dashed vehicles are outside range.}
+\end{frame}
 
-  \slidelabel{What remains unresolved}
-  \placeholder{Identify a specific gap, with supporting references.}
-  \bigskip
+\section{Related Works}
 
-  \slidelabel{Proposed contribution}
-  \placeholder{Explain how the proposed study addresses that gap.}
+% 5 / 10 -- Contrast hierarchical behavior with continuous longitudinal RL.
+\begin{frame}{Related Works: Action Formulations}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Triest et al.\ (2020)~\cite{triest2020}\par}
+      \smallskip
+      \paperfigure{triest2020_observation.pdf}{24mm}{Fig. 2.
+        Observed vehicles and candidate gaps.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Wang \& Chan (2018)~\cite{wang2018}\par}
+      \smallskip
+      \paperfigure{wang2018_qfunction.pdf}{24mm}{Fig. 1.
+        Quadratic Q-function architecture.}
+    \end{column}
+  \end{columns}
+  \smallskip
+  {\footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}L{25mm}YY@{}}
+    \toprule
+    Aspect & Triest et al. & Wang \& Chan \\
+    \midrule
+    Learned action & \keyterm{Discrete target vehicle} & \keyterm{Continuous acceleration} \\
+    Speed control & Distance-keeping controller & RL acceleration command \\
+    Lateral motion & Lane-tracking controller & Prescribed lane centerline \\
+    \bottomrule
+  \end{tabularx}\par}
+\end{frame}
+
+% 6 / 10 -- Related work on cooperative decisions and safety layers.
+\begin{frame}{Related Works: Cooperation and Safety}
+  \noindent
+  {\small\bfseries Chen et al.\ (2023)~\cite{chen2023}\par}
+  {\footnotesize Cooperative learning with safety supervision\par}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.63\textwidth}
+      \paperfigure{chen2023_framework.pdf}{35mm}{Fig. 2.
+        System and simulation setup.}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      {\footnotesize\bfseries Main components\par}
+      \smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{2mm}
+        \item Multiple controlled vehicles
+        \item Shared policies
+        \item Local rewards
+        \item Action masking
+        \item Safety supervision
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \medskip
+  \hrule height 0.3pt
+  \smallskip
+  {\footnotesize Safety supervision filters actions before low-level vehicle control.\par}
+  \smallskip
+  {\footnotesize\textbf{Our study:} history and driver diversity with \textbf{\keyterm{one}} controlled ego vehicle.\par}
+\end{frame}
+
+
+
+% 7 / 10 -- History and driver interaction lead into the research question.
+\begin{frame}{Related Works: History and Driver Interaction}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Wang \& Chan (2017)~\cite{wang2017}\par}
+      {\footnotesize Learning from interaction history\par}
+      \smallskip
+      \paperfigure{wang2017_architecture.pdf}{28mm}{Fig. 1.
+        Recurrent Q-network.}
+      \smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{1mm}
+        \item Long short-term memory (LSTM) encoder
+        \item Q-learning from interaction history
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Bouton et al.\ (2019)~\cite{bouton2019}\par}
+      {\footnotesize Reasoning about driver cooperation\par}
+      \smallskip
+      \paperfigure{bouton2019_trajectory.pdf}{28mm}{Fig. 4.
+        Six snapshots of the learned policy.}
+      \smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{1mm}
+        \item Discrete acceleration increments
+        \item Explicit belief over driver cooperation
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \par\medskip
+  \noindent{\color{black}\fbox{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+    \centering\small\bfseries\color{emphasisblue}
+    Does observation history improve decisions under uncertain driver intent?\par
+  \end{minipage}}}
 \end{frame}
 
 \section{Objective}
 
-% 6 / 10 -- State a precise question and a small set of concrete objectives.
-\begin{frame}{Objective: Research Question and Scope}
-  \slidelabel{Research question}
-  \placeholder{State one precise and answerable research question.}
-  \bigskip
-
-  \slidelabel{Specific objectives}
-  \begin{enumerate}
-    \setlength{\itemsep}{3mm}
-    \item \placeholder{First concrete objective.}
-    \item \placeholder{Second concrete objective.}
-    \item \placeholder{Third concrete objective.}
-  \end{enumerate}
-  \vfill
-  \small\textbf{Scope:} \placeholder{State the boundaries and key assumptions.}
-\end{frame}
-
-% 7 / 10 -- A method layout, still part of the Objective section.
-\begin{frame}{Objective: Proposed Approach}
-  \figureplaceholder[25mm]{Insert a diagram of the proposed workflow.}
-  \bigskip
-
+% 8 / 10 -- Research question, contributions, and candidate approaches.
+\begin{frame}{Objective: Research Question and Approach}
+  \begin{minipage}{\textwidth}
+    {\small\bfseries\keyterm{Can observation history improve merging with unfamiliar drivers?}\par}
+  \end{minipage}\par
+  \smallskip
+  \centering
+  \begin{tikzpicture}[>=Latex,font=\sffamily\footnotesize,
+    flow/.append style={minimum height=8mm}]
+    \node[flow,text width=37mm] (a) {\textbf{Compare observations}\\Current vs.\ history};
+    \node[flow,text width=37mm,right=7mm of a] (r) {\textbf{Vary training traffic}\\Fixed vs.\ varied};
+    \node[flow,text width=37mm,right=7mm of r] (g) {\textbf{Test generalization}\\Unfamiliar drivers};
+  \end{tikzpicture}
+  \par\smallskip
+  {\normalfont\footnotesize
+  \renewcommand{\arraystretch}{1.05}
+  \begin{tabularx}{\textwidth}{@{}L{29mm}YL{17mm}Y@{}}
+    \toprule
+    Control option & Policy action & Method & Main consideration \\
+    \midrule
+    Behavior-level & Lane/speed/gap targets
+      & A2C~\cite{triest2020}
+      & Tracker contribution \\
+    \addlinespace[0.5mm]
+    Discrete direct & Discrete $(a,\omega_\delta)$ pairs
+      & DQN~\cite{mnih2015}
+      & Resolution and smoothness \\
+    \addlinespace[0.5mm]
+    Continuous direct & Real-valued $(a,\omega_\delta)$
+      & SAC~\cite{haarnoja2018}
+      & Exploration and tuning \\
+    \bottomrule
+  \end{tabularx}}
+  \smallskip
+  {\scriptsize\raggedright $a$: acceleration command\qquad
+    $\omega_\delta$: steering-rate command\par}
+  \smallskip
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.30\textwidth}
-      \slidelabel{Inputs and setting}
-      \small\placeholder{Specify the required inputs and study setting.}
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\keyterm{Hypotheses}\par}
+      \smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.6mm}
+        \item \keyterm{History improves gap decisions}
+        \item \keyterm{Diverse training improves transfer}
+      \end{itemize}
     \end{column}
-    \begin{column}{0.30\textwidth}
-      \slidelabel{Method}
-      \small\placeholder{Describe the central methodological idea.}
-    \end{column}
-    \begin{column}{0.30\textwidth}
-      \slidelabel{Validation}
-      \small\placeholder{Outline how the approach will be assessed.}
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Ablation controls\par}
+      \smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.6mm}
+        \item Same algorithm and action interface
+        \item Same rewards and training budget
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
 \section{Expected Outcome}
 
-% 8 / 10 -- Describe intended deliverables without implying achieved results.
-\begin{frame}{Expected Outcome: Deliverables}
-  \slidelabel{Anticipated findings}
-  \placeholder{Describe the insight the study is expected to provide.}
-  \bigskip
-
-  {\small
-  \renewcommand{\arraystretch}{1.6}
-  \begin{tabularx}{\textwidth}{@{}lXX@{}}
-    \toprule
-    Deliverable & Description & Completion criterion \\
-    \midrule
-    {[Deliverable 1]} & {[Planned artifact]} & {[Acceptance criterion]} \\
-    {[Deliverable 2]} & {[Planned artifact]} & {[Acceptance criterion]} \\
-    {[Deliverable 3]} & {[Planned artifact]} & {[Acceptance criterion]} \\
-    \bottomrule
-  \end{tabularx}}
-\end{frame}
-
-% 9 / 10 -- Define evidence of success; do not insert fabricated results.
-\begin{frame}{Expected Outcome: Evaluation and Feasibility}
-  \slidelabel{Evaluation criteria}
-  \begin{itemize}
-    \setlength{\itemsep}{3mm}
-    \item \placeholder{Specify the primary metric and its interpretation.}
-    \item \placeholder{Identify the comparison baseline or reference condition.}
-    \item \placeholder{Describe the evaluation protocol and success criterion.}
-  \end{itemize}
-  \bigskip
-
-  \slidelabel{Feasibility and limitations}
-  \placeholder{State the main resource constraint, risk, and contingency.}
+% 9 / 10 -- Planned protocol. Already inspected scenes are development cases;
+% confirmatory evaluation requires untouched starts and scene configurations.
+\begin{frame}{Expected Outcome: Evaluation and Deliverables}
+  \centering
+  \begin{tikzpicture}[>=Latex,font=\sffamily\footnotesize,
+    flow/.append style={minimum height=6mm}]
+    \node[flow,text width=25mm] (t) {Train};
+    \node[flow,text width=25mm,right=6mm of t] (v) {Select checkpoint};
+    \node[flow,text width=25mm,right=6mm of v] (f) {Freeze policy};
+    \node[flow,text width=25mm,right=6mm of f] (s) {Paired tests};
+    \draw[link] (t) -- (v); \draw[link] (v) -- (f); \draw[link] (f) -- (s);
+  \end{tikzpicture}
+  \par\smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Controlled $2\times2$ ablation\par}
+      \smallskip
+      \centering
+      \begin{tikzpicture}[x=1cm,y=0.60cm,font=\sffamily\scriptsize]
+        \node at (2.2,2.4) {Fixed (nominal)};
+        \node at (4.5,2.4) {Varied traffic};
+        \node[anchor=east] at (0.9,1.65) {Current};
+        \node[anchor=east] at (0.9,0.65) {History};
+        \foreach \x in {2.2,4.5}{\foreach \y in {0.65,1.65}{
+          \draw (\x-1.05,\y-0.42) rectangle (\x+1.05,\y+0.42);
+        }}
+        \node at (2.2,1.65) {Reference};
+        \node at (4.5,1.65) {Diversity only};
+        \node at (2.2,0.65) {History only};
+        \node at (4.5,0.65) {Both};
+      \end{tikzpicture}
+      \par\smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.4mm}
+        \item Vary desired speed, time headway, gaps
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Evaluation and failure analysis\par}
+      \smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.4mm}
+        \item Collision and completion rates
+        \item Merge time on successful trials
+        \item Aggressive merges and long waits
+        \item Unseen speeds and time headways
+        \item Five seeds with confidence intervals
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \medskip
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Baselines\par}
+      \smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.5mm}
+        \item Rule-based gap acceptance
+        \item Untrained policy
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries Deliverables\par}
+      \smallskip
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.5mm}
+        \item Trained policies
+        \item Paired comparisons with uncertainty
+        \item Matched 2D rollout videos
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \section{References}
 
-% 10 / 10 -- Plain placeholders avoid inventing sources. Replace these with
-% complete bibliographic entries, or use thebibliography and \cite commands.
+% 10 / 10 -- Verified primary papers; compact two-column bibliography.
 \begin{frame}{References}
-  \begin{enumerate}
-    \setlength{\itemsep}{6mm}
-    \item \placeholder{Author(s). Title. Venue, year. DOI or URL.}
-    \item \placeholder{Author(s). Title. Venue, year. DOI or URL.}
-    \item \placeholder{Author(s). Title. Venue, year. DOI or URL.}
-  \end{enumerate}
-  \vfill
-  \small\placeholder{Include only sources cited in the presentation.}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\normalfont\fontsize{7.2}{8.7}\selectfont
+      \begin{thebibliography}{9}
+        \setlength{\itemsep}{1.5mm}
+        \bibitem[1]{wang2017}
+          P. Wang and C.-Y. Chan.
+          Formulation of Deep Reinforcement Learning Architecture
+          Toward Autonomous Driving for On-Ramp Merge.
+          \emph{IEEE ITSC}, pp.~1--6, 2017.
+          \href{https://doi.org/10.1109/ITSC.2017.8317735}{doi:10.1109/ITSC.2017.8317735}.
+        \bibitem[2]{bouton2019}
+          M. Bouton et al.
+          Cooperation-Aware Reinforcement Learning for Merging in Dense Traffic.
+          \emph{IEEE ITSC}, pp.~3441--3447, 2019.
+          \href{https://doi.org/10.1109/ITSC.2019.8916924}{doi:10.1109/ITSC.2019.8916924}.
+        \bibitem[3]{triest2020}
+          S. Triest, A. Villaflor, and J. M. Dolan.
+          Learning Highway Ramp Merging Via Reinforcement Learning
+          with Temporally-Extended Actions.
+          \emph{IEEE IV}, pp.~1595--1600, 2020.
+          \href{https://doi.org/10.1109/IV47402.2020.9304841}{doi:10.1109/IV47402.2020.9304841}.
+        \bibitem[4]{wang2018}
+          P. Wang and C.-Y. Chan.
+          Autonomous Ramp Merge Maneuver Based on Reinforcement Learning
+          with Continuous Action Space.
+          2018. \href{https://arxiv.org/abs/1803.09203}{arXiv:1803.09203}.
+      \end{thebibliography}\par}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\normalfont\fontsize{7.2}{8.7}\selectfont
+      \begin{thebibliography}{9}
+        \setlength{\itemsep}{1.5mm}
+        \bibitem[5]{chen2023}
+          D. Chen et al.
+          Deep Multi-Agent Reinforcement Learning for Highway On-Ramp
+          Merging in Mixed Traffic.
+          \emph{IEEE Trans.\ Intell.\ Transp.\ Syst.},
+          24(11):11623--11638, 2023.
+          \href{https://doi.org/10.1109/TITS.2023.3285442}{doi:10.1109/TITS.2023.3285442}.
+        \bibitem[6]{mnih2015}
+          V. Mnih et al.
+          Human-level control through deep reinforcement learning.
+          \emph{Nature}, 518:529--533, 2015.
+          \href{https://doi.org/10.1038/nature14236}{doi:10.1038/nature14236}.
+        \bibitem[7]{haarnoja2018}
+          T. Haarnoja, A. Zhou, P. Abbeel, and S. Levine.
+          Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement
+          Learning with a Stochastic Actor.
+          \emph{ICML}, PMLR 80:1861--1870, 2018.
+          \href{https://proceedings.mlr.press/v80/haarnoja18b.html}{PMLR paper}.
+      \end{thebibliography}\par}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}
