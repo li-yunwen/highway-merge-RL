@@ -1,1 +1,1 @@
-"""Minimal learned highway merge demonstration, separate from the PID baseline."""
+"""Highway merging: simulation, rendering, and runnable examples."""

@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=80,<81"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "highway-rl"
 version = "0.1.0"
@@ -35,8 +39,10 @@ dependencies = [
 [dependency-groups]
 dev = ["ipykernel>=6.29,<8"]
 
+[tool.setuptools.packages.find]
+include = ["highway_rl*"]
+
 [tool.uv]
-package = false
 cache-dir = ".uv-cache"
 exclude-dependencies = ["dg-commonroad-drivability-checker"]
 

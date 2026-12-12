@@ -469,7 +469,7 @@ classic-control = [
 [[package]]
 name = "highway-rl"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "commonroad-drivability-checker" },
     { name = "decorator" },
