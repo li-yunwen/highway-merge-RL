@@ -6,11 +6,11 @@ Vehicle dimensions and actuator limits come from the loaded scene.
 """
 
 from dataclasses import dataclass
+from functools import cached_property
 from math import cos, sin, tan
 
 import numpy as np
 from scipy.integrate import solve_ivp
-from shapely import affinity
 from shapely.geometry import Polygon
 
 from dg_commons.sim.models.vehicle import VehicleState as State
@@ -29,6 +29,10 @@ class Vehicle:
     state: State
     geometry: VehicleGeometry
     parameters: VehicleParameters
+
+    @cached_property
+    def bounds(self):
+        return self.geometry.outline_as_polygon.bounds
 
     def derivative(self, s: np.ndarray, control: Control) -> list[float]:
         """Return (dx/dt, dy/dt, dpsi/dt, dvx/dt, ddelta/dt)."""
@@ -55,6 +59,16 @@ class Vehicle:
 
     def step(self, control: Control, dt: float) -> None:
         """Integrate one time interval with a constant control command."""
+        state, p = self.state, self.parameters
+        if state.delta == 0 and control.steering_rate == 0:
+            # Integrate the straight segment exactly, including a speed limit hit.
+            a = min(max(control.acceleration, p.acc_limits[0]), p.acc_limits[1])
+            v = min(max(state.vx + a * dt, p.vx_limits[0]), p.vx_limits[1])
+            accelerating_time = (v - state.vx) / a if a else dt
+            distance = v * dt + (state.vx - v) * accelerating_time / 2
+            self.state = State(x=state.x + distance * cos(state.psi), y=state.y + distance * sin(state.psi),
+                               psi=state.psi, vx=v, delta=0)
+            return
         solution = solve_ivp(
             lambda time, s: self.derivative(s, control),
             (0.0, dt), self.state.as_ndarray(), rtol=1e-7, atol=1e-9,
@@ -67,6 +81,6 @@ class Vehicle:
     @property
     def footprint(self) -> Polygon:
         """Car body in world coordinates, for collision checks and drawing."""
-        body = Polygon(self.geometry.outline)
-        body = affinity.rotate(body, self.state.psi, origin=(0, 0), use_radians=True)
-        return affinity.translate(body, self.state.x, self.state.y)
+        s = self.state
+        c, sn = cos(s.psi), sin(s.psi)
+        return Polygon([(s.x + c*x - sn*y, s.y + sn*x + c*y) for x, y in self.geometry.outline])

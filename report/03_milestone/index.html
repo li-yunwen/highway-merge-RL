@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highway merging under driver uncertainty · Milestone report</title>
+<style>
+  body { margin:auto; max-width:1300px; padding:32px 4vw 72px; color:black; background:white;
+    font:clamp(18px,1.45vw,21px)/1.58 "Charter","Sitka Text",Georgia,"Liberation Serif",serif }
+  header { display:flex; justify-content:space-between;
+    padding-bottom:10px; font-size:.86em }
+  h1,h2,h3 { line-height:1.13; font-weight:normal; }
+  h1 { font-size:clamp(38px,5.2vw,68px); letter-spacing:-.035em; margin:.8em 0 .4em }
+  p { margin:1em 0 }
+  section { padding-top:30px }
+  figcaption { font-size:.83em; line-height:1.5 }
+  a { color:#164ea0; text-underline-offset:3px }
+  h2 { font-size:1.85em; margin:0 }
+  h3 { font-size:1.28em; margin:1.25em 0 .5em }
+  figure { margin:1em 0 1.5em }
+  figure a { display:block; cursor:zoom-in }
+  img,video { width:100%; height:auto; display:block }
+  figcaption { opacity:.75; padding-top:12px }
+  body { display:grid; grid-template-columns:220px minmax(0,1fr); column-gap:40px }
+  header,main { grid-column:2 }
+  nav { grid-row:2; position:sticky; top:2em; align-self:start; font-size:17px }
+  nav a { display:block; margin:.4em 0; text-decoration:none }
+  nav a:hover { text-decoration:underline }
+  nav a.group { margin-top:1.5em; font-weight:bold }
+  [id] { scroll-margin-top:1.5em }
+  .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em }
+  .pair figure { margin:.5em 0 }
+  .math { text-align:center; overflow-x:auto; font-family:"Cambria Math","Times New Roman",serif }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:.5em 1.5em }
+  dt { font-weight:bold }
+  dd { margin:0 }
+  @media(max-width:620px) { dl { display:block } dt { margin-top:.7em } }
+  @media(max-width:980px) {
+    body { display:block; max-width:1040px }
+    nav { position:static; display:flex; gap:1em; flex-wrap:wrap }
+    nav a:not(.group) { display:none }
+    nav a.group { margin:.5em 0 }
+  }
+  @media(max-width:720px) { .pair { grid-template-columns:1fr } }
+  nav { max-height:calc(100vh - 4em); overflow-y:auto }
+  #policy-demo { display:grid; grid-template-columns:1fr 1.15fr; gap:1em; align-items:center }
+  #choices { display:grid; grid-template-columns:1.25fr repeat(3,1fr); gap:5px; text-align:center; align-items:center; font-size:clamp(14px,1.16vw,17px); line-height:1.22; font-variant-numeric:tabular-nums }
+  #choices span { text-align:left }
+  #choices div { font-size:.87em }
+  #choices .choice { background:#edf2f7; padding:.45em 0; border-radius:4px; font-size:1.15em; font-weight:bold }
+  #choices .choice div { font-size:.72em; font-weight:normal }
+  #choices .selected { outline:2px solid #102f52; outline-offset:-2px }
+  #choices .axis, #command { color:#164ea0; font-weight:bold }
+  #command { display:block; margin:.6em 0; font-size:.85em }
+  @media(max-width:820px) { #policy-demo { grid-template-columns:1fr } }
+  .training { width:100%; border-collapse:collapse; margin:1.2em 0 .35em; font-size:.91em; line-height:1.35 }
+  .training caption { font-weight:bold; text-align:left; padding-bottom:.4em }
+  .training th,.training td { text-align:left; vertical-align:top; padding:.35em .6em; border-bottom:1px solid #d6dce3 }
+  .training th:first-child { width:29% }
+  .training thead,.training tbody:first-of-type { border-top:1px solid #8793a0 }
+  .training thead { color:#164ea0 }
+</style>
+<header><span>Reinforcement learning · Milestone report</span><span>Yunwen Li</span></header>
+<nav aria-label="Report sections">
+  <a class="group" href="#traffic">1 &ensp; The traffic model</a>
+  <a href="#observations">1.1 &ensp; Vehicle state and local observation</a>
+  <a class="group" href="#drivers">2 &ensp; Driver behavior</a>
+  <a href="#following">2.1 &ensp; Car following</a>
+  <a href="#response">2.2 &ensp; How main-lane drivers respond to a merge</a>
+  <a class="group" href="#task">3 &ensp; The merging task</a>
+  <a href="#roads">3.1 &ensp; Road geometry</a>
+  <a href="#evaluation">3.2 &ensp; Evaluation</a>
+  <a class="group" href="#pd">4 &ensp; PD baseline</a>
+  <a href="#gap">4.1 &ensp; When to merge</a>
+  <a href="#tracking">4.2 &ensp; PD control inputs</a>
+  <a class="group" href="#a2c">5 &ensp; RL with A2C</a>
+  <a href="#actions">5.1 &ensp; The nine A2C actions</a>
+  <a href="#inputs">5.2 &ensp; Current observation v.s. history</a>
+  <a href="#reward">5.3 &ensp; Reward</a>
+  <a href="#learning">5.4 &ensp; Training</a>
+  <a class="group" href="#results">6 &ensp; Preliminary results</a>
+</nav>
+<main>
+  <h1>Highway merging under driver uncertainty</h1>
+  <section>
+    <article>
+      <h2 id="traffic">1 &ensp; The traffic model</h2>
+      <h3 id="observations">1.1 &ensp; Vehicle state and local observation</h3>
+      <p>We study whether a short history of traffic observations helps a vehicle merge when nearby drivers may yield or accelerate. We call the merging vehicle <em>Ego</em>. It can enter the target lane from a ramp or change lanes on a highway. In both settings, Ego chooses where to merge.</p>
+      <p>For vehicle <i>i</i>, the kinematic state comprises the center-of-gravity position (<i>x</i>, <i>y</i>), heading <i>ψ</i>, longitudinal speed <i>v</i><sub>x</sub> and steering angle <i>δ</i>.</p>
+      <div class="math"><i>s</i><sub>i</sub> = (<i>x</i><sub>i</sub>, <i>y</i><sub>i</sub>, <i>ψ</i><sub>i</sub>, <i>v</i><sub>x,i</sub>, <i>δ</i><sub>i</sub>)</div>
+      <dl>
+        <dt>Known to driver <i>i</i></dt>
+        <dd>Own state <i>s</i><sub>i</sub>, vehicle dimensions, physical limits and planned route.</dd>
+        <dt>Observed for neighbor <i>j</i></dt>
+        <dd>Body-center position, heading, length and width.</dd>
+        <dt>Estimated for <i>j</i></dt>
+        <dd>Velocity from successive positions sampled 0.1 s apart. At first sighting, speed and heading initialize velocity.</dd>
+        <dt>Hidden from <i>i</i></dt>
+        <dd>Neighbor <i>j</i>’s route, steering input, desired speed, willingness to yield and future commands.</dd>
+      </dl>
+      <figure>
+        <a href="assets/observation_windows.svg"><img src="assets/observation_windows.svg" width="1280" height="560" alt="The same pair of cars viewed from each vehicle’s center of gravity."></a>
+        <figcaption><b>Figure 1.</b> A neighbor enters the local observation when its body center lies within 60 m of the observing vehicle’s center of gravity.</figcaption>
+      </figure>
+    </article>
+  </section>
+  <section>
+    <h2 id="drivers">2 &ensp; Driver behavior</h2>
+    <h3 id="following">2.1 &ensp; Car following</h3>
+    <p>We use the Intelligent Driver Model (IDM) to control acceleration and braking in two situations.</p>
+    <dl>
+      <dt>Main-lane traffic</dt>
+      <dd>Each driver uses IDM to cruise and follow vehicles ahead. When Ego enters the lane ahead of a driver, that driver begins following Ego even if the merge is still in progress.</dd>
+      <dt>Ego after merging</dt>
+      <dd>Once Ego completes the merge, IDM controls its acceleration while the steering controller keeps it centered in the target lane.</dd>
+    </dl>
+    <p>Figure 2 shows how IDM handles a slower vehicle ahead. Ego travels at 6 m/s. The following car starts at 8 m/s and would cruise at 12 m/s on an empty road. It initially accelerates because Ego is still far ahead. As the gap narrows, the follower slows to match Ego’s speed.</p>
+    <figure>
+      <video controls playsinline preload="none" poster="assets/idm_env.jpg" src="assets/idm_env.mp4" aria-label="Main-lane driver approaching Ego in the same lane"></video>
+      <figcaption><b>Figure 2.</b> The solid curve shows the bumper clearance <i>g</i>, measured along the lane from the follower’s front bumper to Ego’s rear bumper. The dashed curve shows the desired gap <i>g</i><sup>∗</sup> computed by IDM.</figcaption>
+    </figure>
+    <details>
+      <summary>How IDM computes acceleration</summary>
+      <p>On an empty road, acceleration decreases as the driver’s speed <i>v</i> approaches the desired speed <i>v</i>₀. With a leader ahead, IDM reduces acceleration according to the ratio of desired gap to measured clearance. If several vehicles extend into the lane ahead, the driver uses the lowest acceleration computed for any of them.</p>
+      <div class="math">
+        <p><i>a</i><sub>free</sub> = <i>a</i>₀ [1 − (<i>v</i> / <i>v</i>₀)⁴], &emsp; <i>a</i><sub>IDM</sub> = <i>a</i><sub>free</sub> − <i>a</i>₀ (<i>g</i><sup>∗</sup> / <i>g</i>)²</p>
+      </div>
+      <p>At equal speeds, the desired gap consists of the standstill clearance <i>g</i>₀ and the distance <i>vT</i> travelled during the desired time headway <i>T</i>. When the follower closes on the leader, the positive relative speed Δ<i>v</i> = <i>v</i> − <i>v</i><sub>leader</sub> increases the desired gap. The acceleration scale <i>a</i>₀ and comfortable deceleration <i>b</i> determine the size of this correction.</p>
+      <div class="math">
+        <p><i>g</i><sup>∗</sup> = <i>g</i>₀ + max(0, <i>vT</i> + <i>v</i> Δ<i>v</i> / (2√(<i>a</i>₀ <i>b</i>)))</p>
+      </div>
+      <p>With <i>a</i>₀ = 2 m/s², <i>b</i> = 3 m/s², <i>g</i>₀ = 2 m and <i>T</i> = 1.2 s, the initial closing speed of 2 m/s raises the desired gap from 11.6 m to 14.87 m. The measured clearance is initially large enough that the follower still accelerates at 1.0 m/s². As the clearance shrinks, the interaction term grows and the follower reduces its acceleration.</p>
+    </details>
+    <h3 id="response">2.2 &ensp; How main-lane drivers respond to a merge</h3>
+    <p>When Ego starts moving toward the target lane, a driver alongside it may brake to yield or accelerate to go first. Ego observes the resulting motion. The driver’s willingness to yield is hidden, which motivates comparing a single observation with a short history.</p>
+    <p>We apply this response only while the vehicles overlap lengthwise, remain laterally separate and are within one lane width (3.5 m) of each other. Driving parallel at a constant lateral distance leaves IDM unchanged.</p>
+    <p>In Figure 3, both cars start at 6 m/s. We hold Ego’s speed constant and let the main-lane driver accelerate toward 8 m/s. At 1.9 s, the driver reacts to Ego’s lateral motion. The dashed curve shows IDM alone. The solid curve shows the acceleration command.</p>
+    <div class="pair">
+      <figure>
+        <video controls playsinline preload="none" poster="assets/yield_env.jpg" src="assets/yield_env.mp4" aria-label="Main-lane driver yields to Ego"></video>
+        <figcaption><b>Figure 3a. Yield.</b> The driver starts about 3 m behind Ego. At 1.9 s, the yielding preference reduces acceleration from +0.37 to −2.03 m/s².</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="assets/first_env.jpg" src="assets/first_env.mp4" aria-label="Main-lane driver accelerates to go first"></video>
+        <figcaption><b>Figure 3b. Go first.</b> The driver starts alongside Ego. At 1.9 s, the driver increases acceleration from +0.37 to +1.97 m/s².</figcaption>
+      </figure>
+    </div>
+    <p>We assign each driver a continuous response parameter <i>p</i> that stays fixed throughout the episode. Negative values favor yielding, zero preserves ordinary IDM, and positive values favor going first. During a response, the driver adjusts its free-road acceleration as follows.</p>
+    <div class="math">
+      <i>a</i><sub>request</sub> = <i>a</i><sub>free</sub> + <i>k</i> <i>p</i> / (1 + |<i>p</i>|)
+    </div>
+    <p>The scale <i>k</i> is the comfortable deceleration <i>b</i> for yielding and the acceleration scale <i>a</i>₀ for going first. In Figure 3, <i>p</i> = −4 reduces acceleration by 2.4 m/s², while <i>p</i> = 4 increases it by 1.6 m/s². IDM still limits acceleration behind a leader.</p>
+    <p><b style="color:red">TODO.</b> When a leader limits acceleration, Go first and Neutral can produce the same command. Revisit whether this IDM cap realistically captures how drivers respond to a merging vehicle.</p>
+    <p>To isolate the effect of <i>p</i>, we repeated one highway lane change with the same A2C policy and starting positions. Both cars travelled at 8 m/s, with the main-lane car 3 m behind Ego. One control step after the response began, at 3.2 s, the main-lane car travelled at 7.76 m/s for <i>p</i> = −4, 8.00 m/s for <i>p</i> = 0 and 8.16 m/s for <i>p</i> = 4.</p>
+  </section>
+  <section>
+    <h2 id="task">3 &ensp; The merging task</h2>
+    <h3 id="roads">3.1 &ensp; Road geometry</h3>
+    <p>Ego starts in the upper lane in Figure 4 and must enter the lower lane. Both lanes are 3.5 m wide. A solid divider keeps Ego in its starting lane for the first 20 m. Ego can adjust its speed during this approach. Beyond the divider, it chooses where to begin steering.</p>
+    <figure>
+      <a href="assets/medium_02_initial.svg"><img src="assets/medium_02_initial.svg" width="1000" height="180" alt="Ramp with Ego in blue and three vehicles in the target lane. The ramp tapers to the right."></a>
+      <figcaption><b>Figure 4a. Ramp merge.</b> The ramp narrows from <i>x</i> = 10 m and ends at <i>x</i> = 35 m. Waiting leaves less road for the maneuver.</figcaption>
+    </figure>
+    <figure>
+      <a href="assets/medium_03_initial.svg"><img src="assets/medium_03_initial.svg" width="1000" height="180" alt="Two continuing lanes with Ego in blue and a faster car V2 approaching from behind in the target lane."></a>
+      <figcaption><b>Figure 4b. Highway lane change.</b> Both lanes continue. V2 starts 17 m behind Ego and travels 4 m/s faster. Ego can accelerate to merge ahead of V2 or let it pass and merge behind.</figcaption>
+    </figure>
+    <p>We use 15 fixed scenarios and 30 held-out starts. The fixed scenarios include five cases at each traffic level. Simple cases have one other car, medium cases have three, and crowded cases have six. We vary starting positions, speeds and driver preferences within each level.</p>
+    <h3 id="evaluation">3.2 &ensp; Evaluation</h3>
+    <p>A merge succeeds when Ego is fully inside the target lane and aligned within 5° of its direction. A collision, a road departure or failure to merge within 20 s ends the episode unsuccessfully.</p>
+    <p>We report <em>success rate</em> across all trials and <em>mean merge time</em> from the start of each successful trial, including time spent waiting for a gap.</p>
+  </section>
+  <section>
+    <h2 id="pd">4 &ensp; PD baseline</h2>
+    <p>Our baseline combines a rule for deciding when to merge with proportional–derivative (PD) feedback for controlling the car. The rule decides whether to leave the current lane. Feedback adjusts acceleration and steering every 0.1 s.</p>
+    <h3 id="gap">4.1 &ensp; When to merge</h3>
+    <p>Consider V2 in Figure 4b. Its starting position is 17 m behind Ego, leaving about 12 m between bumpers. At a closing speed of 4 m/s, V2 would use up nearly all of that space in 3 s. Ego therefore waits for V2 to pass.</p>
+    <p>At every step, Ego estimates how much road it needs to change lanes. It uses three seconds of travel at its current speed, with a minimum of 18 m. It divides this distance by its speed (using at least 1 m/s) to estimate the duration. For each visible target-lane car, Ego projects the bumper clearance over that maneuver assuming constant speeds.</p>
+    <dl>
+      <dt>Wait</dt>
+      <dd>If any projected clearance falls below 2 m, Ego stays in its lane. It can lower its speed reference to match the nearest target-lane car or travel up to 2 m/s slower to make room behind that car.</dd>
+      <dt>Commit</dt>
+      <dd>Once Ego has passed the solid divider and all projected clearances reach 2 m, it fixes a smooth path from its current position to the target lane center.</dd>
+    </dl>
+    <figure>
+      <video controls playsinline preload="none" poster="assets/medium_03_ego.jpg" src="assets/medium_03_ego.mp4" aria-label="Ego waits for V2 to pass, then merges behind it."></video>
+      <figcaption><b>Figure 5. Merging behind V2.</b> At 9.3 s, V2 is ahead but the minimum forecast clearance is only 1.79 m. At 9.4 s it reaches 2.02 m. Ego commits to the blue path and completes the merge at 12.5 s.</figcaption>
+    </figure>
+    <h3 id="tracking">4.2 &ensp; PD control inputs</h3>
+    <p>Every 0.1 s, the controller sends two continuous commands to the bicycle model.</p>
+    <div style="overflow-x:auto">
+      <table class="training">
+        <thead><tr><th scope="col">Command</th><th scope="col">Feedback law</th><th scope="col">Actuator limits</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Longitudinal acceleration</th>
+            <td><i>a</i> = min(<i>a</i><sub>cruise</sub>, <i>a</i><sub>gap</sub>)<br>
+              <i>a</i><sub>cruise</sub> = 0.8 (<i>v</i><sub>ref</sub> − <i>v</i>)<br>
+              <i>a</i><sub>gap</sub> = 0.3 [<i>g</i> − (2 + 1.4<i>v</i>)] + 0.8 (<i>v</i><sub>leader</sub> − <i>v</i>)</td>
+            <td>−8 to +5 m/s²</td>
+          </tr>
+          <tr>
+            <th scope="row">Front-wheel steering rate</th>
+            <td>δ̇ = 4 (<i>δ</i><sub>ref</sub> − <i>δ</i>)<br>
+              <i>δ</i><sub>ref</sub> = 0.8 <i>e</i><sub>t</sub> + 0.15 (<i>e</i><sub>t</sub> − <i>e</i><sub>t−1</sub>) / 0.1</td>
+            <td>±0.5 rad/s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <dl>
+      <dt>Speed and gap</dt>
+      <dd>The speed reference <i>v</i><sub>ref</sub> is 10 m/s in free flow. For each leader, Ego compares bumper gap <i>g</i> with a desired gap of 2 m plus 1.4 s of travel at speed <i>v</i>. The lowest command wins. With no leader, Ego uses <i>a</i><sub>cruise</sub> alone.</dd>
+      <dt>Steering</dt>
+      <dd><i>e</i><sub>t</sub> is the signed angle between Ego’s heading and the line from the rear axle to a point 8 m ahead along the path. <i>δ</i> is the current front-wheel angle.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2 id="a2c">5 &ensp; Reinforcement learning with A2C</h2>
+    <p>The PD baseline commits to a complete lane-change path. With Advantage Actor–Critic (A2C), Ego chooses its next move every 0.5 s. Partway through a merge, it can continue toward the target lane, hold its steering reference or move the reference back toward the source lane.</p>
+    <h3 id="actions">5.1 &ensp; The nine A2C actions</h3>
+    <p>Every 0.5 s, Ego chooses one of nine actions. The row sets the steering reference and the column sets the acceleration.</p>
+    <figure>
+      <div id="policy-demo">
+        <div>
+          <div id="choices" aria-label="A2C action probabilities">
+            <span>Steering<br>reference</span>
+            <b>Brake<br>−2 m/s²</b><b>Maintain<br>0 m/s²</b><b>Accelerate<br>+2 m/s²</b>
+            <span>Hold<br>reference</span>
+            <div class="choice">0</div><div class="choice">1</div><div class="choice">2</div>
+            <span>To target<br>0.5 m</span>
+            <div class="choice">3</div><div class="choice">4</div><div class="choice">5</div>
+            <span>To source<br>0.5 m</span>
+            <div class="choice">6</div><div class="choice">7</div><div class="choice">8</div>
+          </div>
+          <output id="command"></output>
+          <small>Darker blue indicates higher probability. The outline marks the chosen action.</small>
+        </div>
+        <video controls playsinline preload="none" poster="assets/seq_current_0_simple_04_ego.jpg" src="assets/seq_current_0_simple_04_ego.mp4" aria-label="Ego changes lanes to pass a slower car in its starting lane."></video>
+      </div>
+      <figcaption><b>Figure 6. Passing a slower car (Simple 04, Current, seed 0).</b> At 2.0 s, Ego brakes and shifts the reference toward the target lane (Action 3). At 3.0 s, it continues shifting but accelerates (Action 5).</figcaption>
+    </figure>
+    <p>The 0.5 m step moves the line Ego aims to follow. The PD controller tracks that line by updating the steering rate every 0.1 s. During the first 20 m, the solid divider blocks lateral shifts while the acceleration command still applies.</p>
+    <h3 id="inputs">5.2 &ensp; Current observation versus history</h3>
+    <p>Two cars can have the same relative speed now even if one has just started braking and the other has held its speed. We test whether seeing that change helps Ego decide when to merge.</p>
+    <p>Each snapshot contains 40 values. Eight describe Ego, its steering reference and the road. The remaining 32 describe the nearest car ahead and behind in each lane. Each of these four positions contributes eight values, with zeros for an empty position.</p>
+    <dl>
+      <dt>Current</dt>
+      <dd>We repeat the latest snapshot four times so both policies have the same input size and network architecture.</dd>
+      <dt>History</dt>
+      <dd>We stack four consecutive snapshots at 0.5 s intervals. At 3.0 s in a drive, the policy sees snapshots from 1.5, 2.0, 2.5 and 3.0 s.</dd>
+    </dl>
+    <h3 id="reward">5.3 &ensp; Reward</h3>
+    <merge-reward></merge-reward>
+    <details>
+      <summary>How the clearance penalty is computed</summary>
+      <p>We sample the next 2 s at 0.25 s intervals, including the present. The lateral factor rises linearly from zero at 0.5 m of side clearance to one at lateral overlap. The longitudinal factor measures the fractional shortfall from a desired bumper gap of 2 m plus 0.8 s of travel by the trailing car.</p>
+      <p>We multiply the two factors and divide by 1 + <i>t</i>, where <i>t</i> is the forecast time in seconds. The largest value across cars and times determines the deduction, up to 0.2 points per simulation step.</p>
+    </details>
+    <h3 id="learning">5.4 &ensp; A2C training</h3>
+    <figure>
+      <a href="assets/network.svg"><img src="assets/network.svg" width="980" height="338" alt="The same 160 inputs feed separate actor and critic networks. Each uses two fully connected layers of 128 ReLU units. The actor outputs nine action probabilities and the critic outputs one value."></a>
+      <figcaption><b>Figure 7. A2C network architecture.</b> The two branches receive the same input and learn separate weights. Each actor output corresponds to one cell in Figure 6. The critic estimates the expected discounted return.</figcaption>
+    </figure>
+    <p>The actor samples an action. The critic predicts the return. The actor uses the <em>advantage</em> (rollout return minus predicted return) to update its action probabilities. The critic learns to reduce its prediction error.</p>
+    <table class="training">
+      <caption>Pilot training settings</caption>
+      <tbody>
+        <tr><th scope="row">Policies</th><td>Current and History × 3 seeds each = 6 policies</td></tr>
+        <tr><th scope="row">Decisions per update</th><td>8 environments × 32 decisions = 256</td></tr>
+        <tr><th scope="row">Budget per policy</th><td>440 updates × 256 decisions = 112,640</td></tr>
+        <tr><th scope="row">Learning rate</th><td>0.0003</td></tr>
+        <tr><th scope="row">Discount factor</th><td>0.99</td></tr>
+        <tr><th scope="row">Entropy coefficient</th><td>0.02</td></tr>
+        <tr><th scope="row">Checkpoint selection</th><td>Highest mean return across 60 validation starts</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2 id="results">6 &ensp; Preliminary results</h2>
+    <matched-replays></matched-replays>
+    <p>PD had the highest success rate. On matched starts, History merged <b>0.78 s faster</b> than Current, with no overall gain in success rate.</p>
+    <div style="overflow-x:auto">
+    <table class="training">
+      <thead><tr><th scope="col">Controczx ller</th><th scope="col">Success</th><th scope="col">Collisions</th><th scope="col">Timeouts</th><th scope="col">Mean time</th><th scope="col">Matched time</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">PD</th><td>43/45 (95.6%)</td><td>0</td><td>2</td><td>8.56 s</td><td>7.27 s</td></tr>
+        <tr><th scope="row">A2C · Current</th><td>121/135 (89.6%)</td><td>13</td><td>1</td><td>8.40 s</td><td>8.20 s</td></tr>
+        <tr><th scope="row">A2C · History</th><td>120/135 (88.9%)</td><td>15</td><td>0</td><td>7.58 s</td><td>7.42 s</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <small>45 starts per controller, pooled over three seeds for A2C. Mean time covers successful merges. Matched time uses the 29 starts completed by PD and all six A2C policies.</small>
+    <p>We varied only the main-lane driver’s response (Yield, Neutral or Go first) across 10 starts per seed. Before any of the three runs ended, <b>History changed actions in 5 of 30 comparisons</b> and Current in 2 of 30.</p>
+  </section>
+</main>
+<script src="scripts/matched.js"></script>
+<script src="scripts/action-grid.js"></script>
+<script src="scripts/sequential.js"></script>
+<script src="scripts/reward.js"></script>
+<script>
+  const video = document.querySelector('#policy-demo video');
+  const clip = clips.find(c => video.src.endsWith(c.key + '_ego.mp4'));
+  const cells = document.querySelectorAll('#choices .choice');
+  const rows = document.querySelectorAll('#choices span');
+  const columns = document.querySelectorAll('#choices b');
+  function showAction() {
+    const step = Math.floor(video.currentTime * 2);
+    const idm = video.currentTime >= clip.elapsed;
+    const action = idm ? -1 : clip.actions[step];
+    paintActionProbabilities(cells, idm ? null : clip.probabilities[step]);
+    cells.forEach((cell,i) => cell.classList.toggle('selected', i === action));
+    rows.forEach((row,i) => row.classList.toggle('axis', !idm && i === 1 + Math.floor(action / 3)));
+    columns.forEach((col,i) => col.classList.toggle('axis', i === action % 3));
+    document.querySelector('#command').textContent = idm ? 'IDM · After merge' :
+      'Action ' + action + ' · ' + clip.phases[step] + ' · ' + ['Brake','Hold speed','Accelerate'][action % 3];
+  }
+  video.ontimeupdate = video.onseeked = showAction;
+  showAction();
+</script>
+</html>

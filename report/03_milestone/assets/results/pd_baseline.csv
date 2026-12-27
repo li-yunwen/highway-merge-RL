@@ -1,0 +1,16 @@
+identifier,level,status,elapsed,completion_time,merge_time,minimum_clearance,mean_speed,acceleration_rms,peak_braking,waiting_time,road,start_time,start_x,distance
+simple_01,simple,success,5.1,5.1,5.1,35.053,9.526,0.572,0.0,0.0,ramp,2.3,-44.05,48.391
+simple_02,simple,success,10.1,10.1,10.1,1.4,6.244,0.668,2.521,0.0,parallel,6.3,-15.65,62.712
+simple_03,simple,success,5.1,5.1,5.1,10.458,9.526,0.572,0.0,0.0,ramp,2.3,-34.05,48.391
+simple_04,simple,success,5.8,5.8,5.8,10.3,7.621,0.986,1.573,0.0,parallel,2.6,-44.54,43.768
+simple_05,simple,success,4.9,4.9,4.9,40.049,10.246,0.292,0.8,0.0,ramp,2.0,-29.03,49.945
+medium_01,medium,success,5.0,5.0,5.0,12.106,9.758,0.289,0.0,0.0,parallel,2.1,-44.99,48.576
+medium_02,medium,success,5.1,5.1,5.1,4.262,9.526,0.572,0.0,0.0,ramp,2.3,-34.05,48.391
+medium_03,medium,success,12.5,12.5,12.5,1.4,9.597,0.557,2.411,0.0,parallel,9.4,36.6,119.807
+medium_04,medium,success,5.8,5.8,5.8,2.462,8.396,0.91,2.192,0.0,ramp,2.0,-35.0,48.49
+medium_05,medium,success,5.9,5.9,5.9,5.216,7.576,0.483,0.526,0.0,parallel,2.6,-37.68,44.353
+crowded_01,crowded,success,12.9,12.9,12.9,1.4,4.819,0.663,2.4,0.0,parallel,8.4,-25.12,61.699
+crowded_02,crowded,success,19.2,19.2,19.2,1.4,3.554,1.198,1.931,5.2,ramp,14.6,-5.55,67.558
+crowded_03,crowded,success,10.2,10.2,10.2,2.662,5.255,0.926,2.345,0.0,parallel,5.3,-30.42,53.256
+crowded_04,crowded,success,12.3,12.3,12.3,1.4,5.294,0.502,2.189,0.0,parallel,8.1,-27.08,64.744
+crowded_05,crowded,success,15.8,15.8,15.8,1.4,2.955,1.477,2.79,5.8,ramp,11.5,-5.6,45.864

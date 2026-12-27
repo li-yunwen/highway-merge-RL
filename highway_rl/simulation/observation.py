@@ -1,7 +1,7 @@
 """Local vehicle observations, without other drivers' plans or actuator states."""
 
 from dataclasses import dataclass
-from math import cos, hypot, sin
+from math import cos, sin
 
 from shapely.geometry import LineString, Polygon
 
@@ -16,11 +16,6 @@ class ObservedVehicle:
     heading: float  # rad
     length: float  # m
     width: float  # m
-    yaw_rate: float = 0.0  # rad/s, measured heading change
-
-    @property
-    def speed(self) -> float:
-        return hypot(*self.velocity)
 
     @property
     def centerline(self) -> LineString:

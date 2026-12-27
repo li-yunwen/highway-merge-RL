@@ -14,10 +14,7 @@ from dg_commons.sim.scenarios.model_from_dyn_obstacle import infer_model_from_cr
 from highway_rl.simulation.dynamics import Vehicle
 
 
-SCENARIO_DIRECTORY = (
-    Path(__file__).resolve().parents[2]
-    / "student-group-pdm4ar-2024hs-ex12-tailgaters-master/src/pdm4ar/exercises_def/ex12"
-)
+SCENARIO_DIRECTORY = Path(__file__).resolve().parent / "data"
 
 
 @dataclass

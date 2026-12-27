@@ -1,0 +1,211 @@
+speed,offset,policy,response,status,start_time,elapsed,merge_time,completion_time,actions
+8,-5,current_0,yield,success,2.5,6.4,6.4,6.4,5 5 5 3 3 5 3 5 3 3 5 3 5
+8,-5,current_0,hold,success,2.5,6.4,6.4,6.4,5 5 5 3 3 5 3 5 3 3 5 3 5
+8,-5,current_0,first,success,2.5,6.4,6.4,6.4,5 5 5 3 3 5 3 5 3 3 5 3 5
+8,-5,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,current_2,yield,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-5,current_2,hold,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-5,current_2,first,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-5,history_0,yield,success,2.5,7.9,7.9,7.9,5 5 3 3 3 3 3 5 5 3 3 3 3 5 5 5
+8,-5,history_0,hold,success,2.5,7.2,7.2,7.2,5 5 3 3 3 3 3 5 5 5 3 3 3 3 5
+8,-5,history_0,first,success,2.5,7.2,7.2,7.2,5 5 3 3 3 3 3 5 5 5 3 3 3 3 5
+8,-5,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,history_2,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,history_2,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,history_2,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-5,PD,yield,success,8.0,11.9,11.9,11.9,
+8,-5,PD,hold,success,8.0,11.9,11.9,11.9,
+8,-5,PD,first,success,8.0,11.9,11.9,11.9,
+8,-4,current_0,yield,success,2.5,6.4,6.4,6.4,5 5 5 3 5 3 3 5 3 3 5 3 5
+8,-4,current_0,hold,success,2.5,6.4,6.4,6.4,5 5 5 3 5 3 3 5 3 3 5 3 5
+8,-4,current_0,first,success,2.5,6.4,6.4,6.4,5 5 5 3 5 3 3 5 3 3 5 3 5
+8,-4,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,current_2,yield,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-4,current_2,hold,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-4,current_2,first,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-4,history_0,yield,success,2.5,7.9,7.9,7.9,5 5 3 3 3 3 3 5 5 3 3 3 3 5 5 5
+8,-4,history_0,hold,success,2.5,7.2,7.2,7.2,5 5 3 3 3 3 3 5 5 5 3 3 3 3 5
+8,-4,history_0,first,success,2.5,7.2,7.2,7.2,5 5 3 3 3 3 3 5 5 5 3 3 3 3 5
+8,-4,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,history_2,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,history_2,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,history_2,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-4,PD,yield,success,7.5,11.4,11.4,11.4,
+8,-4,PD,hold,success,7.5,11.4,11.4,11.4,
+8,-4,PD,first,success,7.5,11.4,11.4,11.4,
+8,-3,current_0,yield,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 5 3 3 5 3 5
+8,-3,current_0,hold,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 5 3 3 5 3 5
+8,-3,current_0,first,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 5 3 3 5 3 5
+8,-3,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,current_2,yield,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-3,current_2,hold,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-3,current_2,first,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-3,history_0,yield,success,2.5,8.0,8.0,8.0,5 5 3 3 3 3 3 3 5 5 3 3 3 5 5 5
+8,-3,history_0,hold,success,2.5,7.2,7.2,7.2,5 5 3 3 3 3 3 5 5 5 3 3 3 3 5
+8,-3,history_0,first,collision,2.5,4.6,,,5 5 3 3 3 3 3 5 5 5
+8,-3,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,history_2,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,history_2,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,history_2,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-3,PD,yield,success,7.0,10.9,10.9,10.9,
+8,-3,PD,hold,success,7.0,10.9,10.9,10.9,
+8,-3,PD,first,success,7.0,10.9,10.9,10.9,
+8,-2,current_0,yield,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 5 3 3 5 3 5
+8,-2,current_0,hold,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 5 3 3 5 3 5
+8,-2,current_0,first,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 5 3 3 5 3 5
+8,-2,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,current_2,yield,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-2,current_2,hold,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-2,current_2,first,success,4.5,8.4,8.4,8.4,3 3 3 3 3 5 3 5 3 5 5 5 5 5 5 5 5
+8,-2,history_0,yield,success,2.5,8.0,8.0,8.0,5 5 3 3 3 3 3 3 5 5 3 3 3 5 5 5
+8,-2,history_0,hold,success,2.5,7.2,7.2,7.2,5 5 3 3 3 3 3 5 5 5 3 3 3 3 5
+8,-2,history_0,first,collision,2.5,4.5,,,5 5 3 3 3 3 3 5 3
+8,-2,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,history_2,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,history_2,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,history_2,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-2,PD,yield,success,6.5,10.4,10.4,10.4,
+8,-2,PD,hold,success,6.5,10.4,10.4,10.4,
+8,-2,PD,first,success,6.5,10.4,10.4,10.4,
+8,-1,current_0,yield,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 5 3 3 3 5 3 5
+8,-1,current_0,hold,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 5 3 3 3 5 3 5
+8,-1,current_0,first,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 5 3 3 3 5 3 5
+8,-1,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-1,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-1,current_1,first,collision,3.0,5.0,,,4 4 4 4 4 4 4 4 4 4
+8,-1,current_2,yield,success,4.0,8.1,8.1,8.1,3 3 3 3 5 3 3 5 3 5 5 5 5 5 5 5 5
+8,-1,current_2,hold,success,4.0,8.1,8.1,8.1,3 3 3 3 5 3 3 5 3 5 5 5 5 5 5 5 5
+8,-1,current_2,first,success,4.0,8.1,8.1,8.1,3 3 3 3 5 3 3 5 3 5 5 5 5 5 5 5 5
+8,-1,history_0,yield,success,2.5,7.9,7.9,7.9,5 5 3 3 3 3 3 5 5 3 3 3 3 5 5 5
+8,-1,history_0,hold,collision,2.5,4.5,,,5 5 3 3 3 3 3 5 3
+8,-1,history_0,first,collision,2.5,4.5,,,5 5 3 3 3 3 3 5 3
+8,-1,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-1,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-1,history_1,first,collision,3.0,5.0,,,4 4 4 4 4 4 4 4 4 4
+8,-1,history_2,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-1,history_2,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+8,-1,history_2,first,collision,3.0,5.0,,,4 4 4 4 4 4 4 4 4 4
+8,-1,PD,yield,success,6.1,10.0,10.0,10.0,
+8,-1,PD,hold,success,6.1,10.0,10.0,10.0,
+8,-1,PD,first,success,6.1,10.0,10.0,10.0,
+12,-5,current_0,yield,success,2.5,6.3,6.3,6.3,5 5 5 5 5 3 5 3 3 3 3 3 5
+12,-5,current_0,hold,success,2.5,6.3,6.3,6.3,5 5 5 5 5 3 5 3 3 3 3 3 5
+12,-5,current_0,first,success,2.5,6.3,6.3,6.3,5 5 5 5 5 3 5 3 3 3 3 3 3
+12,-5,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-5,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-5,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-5,current_2,yield,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-5,current_2,hold,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-5,current_2,first,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-5,history_0,yield,collision,2.5,4.2,,,5 5 5 5 3 3 3 3 3
+12,-5,history_0,hold,collision,2.5,4.2,,,5 5 5 5 3 3 3 3 3
+12,-5,history_0,first,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 3 3 5 5 5 5
+12,-5,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-5,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-5,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-5,history_2,yield,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-5,history_2,hold,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-5,history_2,first,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-5,PD,yield,success,4.9,8.0,8.0,8.0,
+12,-5,PD,hold,success,4.9,8.0,8.0,8.0,
+12,-5,PD,first,success,4.9,8.0,8.0,8.0,
+12,-4,current_0,yield,collision,2.5,4.2,,,5 5 5 5 3 3 3 3 3
+12,-4,current_0,hold,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 3 3 5 5 5 5
+12,-4,current_0,first,success,2.5,6.2,6.2,6.2,5 5 5 5 3 3 3 3 5 5 3 5 5
+12,-4,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-4,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-4,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-4,current_2,yield,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-4,current_2,hold,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-4,current_2,first,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-4,history_0,yield,collision,2.5,4.2,,,5 5 5 5 3 3 3 3 3
+12,-4,history_0,hold,success,2.5,6.7,6.7,6.7,5 5 5 5 3 3 3 3 3 3 5 5 5 5
+12,-4,history_0,first,success,2.5,6.4,6.4,6.4,5 5 5 5 3 3 3 3 3 5 5 5 5
+12,-4,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-4,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-4,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-4,history_2,yield,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-4,history_2,hold,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-4,history_2,first,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-4,PD,yield,success,4.4,7.5,7.5,7.5,
+12,-4,PD,hold,success,4.4,7.5,7.5,7.5,
+12,-4,PD,first,success,4.4,7.5,7.5,7.5,
+12,-3,current_0,yield,success,2.5,6.2,6.2,6.2,5 5 3 3 3 5 3 5 5 5 3 5 5
+12,-3,current_0,hold,success,2.5,6.2,6.2,6.2,5 5 3 3 3 5 3 5 5 5 3 5 5
+12,-3,current_0,first,success,2.5,6.2,6.2,6.2,5 5 3 3 3 5 3 5 5 5 3 5 5
+12,-3,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-3,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-3,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-3,current_2,yield,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-3,current_2,hold,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-3,current_2,first,success,3.0,6.5,6.5,6.5,3 3 5 5 3 3 5 5 5 5 5 5 5
+12,-3,history_0,yield,success,2.5,6.4,6.4,6.4,5 5 3 3 3 3 3 5 5 5 5 5 5
+12,-3,history_0,hold,success,2.5,6.4,6.4,6.4,5 5 3 3 3 3 3 5 5 5 5 5 5
+12,-3,history_0,first,success,2.5,6.4,6.4,6.4,5 5 3 3 3 3 3 5 5 5 5 5 5
+12,-3,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-3,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-3,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-3,history_2,yield,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-3,history_2,hold,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-3,history_2,first,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-3,PD,yield,success,3.9,7.0,7.0,7.0,
+12,-3,PD,hold,success,3.9,7.0,7.0,7.0,
+12,-3,PD,first,success,3.9,7.0,7.0,7.0,
+12,-2,current_0,yield,success,2.5,6.2,6.2,6.2,5 5 3 3 3 5 3 5 5 5 3 5 5
+12,-2,current_0,hold,success,2.5,6.2,6.2,6.2,5 5 3 3 3 5 3 5 5 5 3 5 5
+12,-2,current_0,first,success,2.5,6.2,6.2,6.2,5 5 3 3 3 5 3 5 5 5 3 5 5
+12,-2,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-2,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-2,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-2,current_2,yield,success,3.0,6.5,6.5,6.5,3 5 3 5 3 3 5 5 5 5 5 5 5
+12,-2,current_2,hold,success,3.0,6.5,6.5,6.5,3 5 3 5 3 3 5 5 5 5 5 5 5
+12,-2,current_2,first,success,3.0,6.5,6.5,6.5,3 5 3 5 3 3 5 5 5 5 5 5 5
+12,-2,history_0,yield,success,2.5,6.4,6.4,6.4,5 5 3 3 3 3 3 5 5 5 5 5 5
+12,-2,history_0,hold,success,2.5,6.4,6.4,6.4,5 5 3 3 3 3 3 5 5 5 5 5 5
+12,-2,history_0,first,success,2.5,6.4,6.4,6.4,5 5 3 3 3 3 3 5 5 5 5 5 5
+12,-2,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-2,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-2,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-2,history_2,yield,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-2,history_2,hold,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-2,history_2,first,success,3.0,6.6,6.6,6.6,4 4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-2,PD,yield,success,3.4,6.5,6.5,6.5,
+12,-2,PD,hold,success,3.4,6.5,6.5,6.5,
+12,-2,PD,first,success,3.4,6.5,6.5,6.5,
+12,-1,current_0,yield,success,3.0,6.7,6.7,6.7,5 3 3 5 3 5 3 5 5 3 5 5 5 5
+12,-1,current_0,hold,success,3.0,6.7,6.7,6.7,5 3 3 5 3 5 3 5 5 3 5 5 5 5
+12,-1,current_0,first,success,3.0,6.7,6.7,6.7,5 3 3 5 3 5 3 5 5 3 5 5 5 5
+12,-1,current_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-1,current_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-1,current_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-1,current_2,yield,success,3.0,6.5,6.5,6.5,3 5 3 5 3 3 5 5 5 5 5 5 5
+12,-1,current_2,hold,success,3.0,6.5,6.5,6.5,3 5 3 5 3 3 5 5 5 5 5 5 5
+12,-1,current_2,first,success,3.0,6.5,6.5,6.5,3 5 3 5 3 3 5 5 5 5 5 5 5
+12,-1,history_0,yield,success,3.0,7.0,7.0,7.0,5 3 3 3 5 5 5 5 3 3 3 5 5 5
+12,-1,history_0,hold,success,3.0,7.0,7.0,7.0,5 3 3 3 5 5 5 5 3 3 3 5 5 5
+12,-1,history_0,first,success,3.0,7.0,7.0,7.0,5 3 3 3 5 5 5 5 3 3 3 5 5 5
+12,-1,history_1,yield,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-1,history_1,hold,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-1,history_1,first,success,3.0,7.0,7.0,7.0,4 4 4 4 4 4 4 4 4 4 4 4 4 4
+12,-1,history_2,yield,success,3.0,6.5,6.5,6.5,4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-1,history_2,hold,success,3.0,6.5,6.5,6.5,4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-1,history_2,first,success,3.0,6.5,6.5,6.5,4 4 4 4 4 4 4 4 5 5 5 5 5
+12,-1,PD,yield,success,2.9,6.0,6.0,6.0,
+12,-1,PD,hold,success,2.9,6.0,6.0,6.0,
+12,-1,PD,first,success,2.9,6.0,6.0,6.0,

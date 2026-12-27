@@ -4,7 +4,7 @@ Run from the repository root: uv run python docs/driver_behavior/generate.py
 """
 
 import json
-from math import atan2, isfinite, sqrt
+from math import sqrt
 from pathlib import Path
 
 import imageio.v2 as imageio
@@ -14,15 +14,13 @@ import matplotlib.pyplot as plt
 from matplotlib import transforms
 from matplotlib.patches import Circle, Polygon
 import numpy as np
-from shapely import get_parts, line_merge
+from shapely import get_parts
 from shapely.geometry import Point
-from shapely.ops import unary_union
 
-from highway_rl.drivers.conflicts import arrival_time, future_corridor, predict_motion, route_conflicts
 from highway_rl.drivers.traffic import DriverParameters, TrafficDriver
-from highway_rl.simulation.dynamics import Control, State
+from highway_rl.simulation.dynamics import Control
 from highway_rl.simulation.env import Environment
-from highway_rl.simulation.scene import load_scene
+from highway_rl.simulation.scenarios import Scenario, TrafficCar, build_scene, change_path
 
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -31,8 +29,7 @@ COLORS, NAMES = (EGO, ENV), ("Ego", "Env car")
 EXAMPLES = {
     "window": dict(distances=(-55, 10), speeds=(6, 10), parameters=DriverParameters(desired_speed=12), seconds=8, feature="window"),
     "idm": dict(distances=(-40, -8), speeds=(6, 8), parameters=DriverParameters(desired_speed=12), seconds=10, feature="idm"),
-    "zone": dict(distances=(40, 42), speeds=(10, 10), parameters=DriverParameters(desired_speed=10, yielding=4), seconds=12, feature="zone"),
-    "clear": dict(distances=(35, 15), speeds=(6, 6), parameters=DriverParameters(desired_speed=8, yielding=100, go_first=100), seconds=12, feature="decision"),
+    "clear": dict(distances=(35, 15), speeds=(6, 6), parameters=DriverParameters(desired_speed=8, go_first=4), seconds=12, feature="decision"),
     "yield": dict(distances=(35, 38), speeds=(6, 6), parameters=DriverParameters(desired_speed=8, yielding=4), seconds=12, feature="decision"),
     "first": dict(distances=(35, 35), speeds=(6, 6), parameters=DriverParameters(desired_speed=8, go_first=4), seconds=12, feature="decision"),
     "ego": dict(distances=(55, 52), speeds=(10, 10), parameters=DriverParameters(desired_speed=10, go_first=4), seconds=12, feature="ego"),
@@ -51,17 +48,19 @@ def ego_acceleration(key, time):
     return 0.0
 
 
-def make_scene(example):
-    scene = load_scene((0, 1))
-    shared = line_merge(scene.routes[0].intersection(scene.routes[1]))
-    join = Point(shared.coords[0])
-    for index, (distance, speed) in enumerate(zip(example["distances"], example["speeds"])):
-        route = scene.routes[scene.vehicle_routes[index]]
-        station = route.project(join) - distance
-        point, ahead = route.interpolate(station), route.interpolate(station + 0.1)
-        scene.vehicles[index].state = State(
-            x=point.x, y=point.y, psi=atan2(ahead.y - point.y, ahead.x - point.x), vx=speed, delta=0,
-        )
+def make_scene(key, example):
+    ego_x, env_x = (-d for d in example["distances"])
+    speed, env_speed = example["speeds"]
+    road = "parallel" if key in ("window", "idm") else "ramp"
+    car = TrafficCar(env_x, env_speed, example["parameters"])
+    scene = build_scene(Scenario(key, "demo", key, "", ego_x, speed, (car,), road, approach_length=0))
+    if key in ("window", "idm"):
+        scene.vehicle_routes[0] = 1
+        scene.vehicles[0].state.y = 0
+    else:
+        # Script Ego alone to isolate the other driver's response.
+        lead_in = 36 if key == "ego" else 15
+        scene.routes[0] = change_path(*scene.routes, ego_x + lead_in, 22)
     return scene
 
 
@@ -69,14 +68,10 @@ def inspect_driver(observation, driver):
     """All display quantities come from this car's own perception and path."""
     own = observation.vehicle
     route, p = driver.route, driver.parameters
-    own_corridor = future_corridor(route, own, p.prediction_horizon)
-    motion, other_corridor, regions = None, None, []
     following, gap = None, None
     leader_speed = own.state.vx
     if observation.neighbors:
         other = observation.neighbors[0]
-        motion = predict_motion(other, p.prediction_horizon)
-        own_corridor, other_corridor, regions = route_conflicts(route, own, motion, p.prediction_horizon, p.minimum_gap)
         following = driver.following(own, other)
         station = route.project(Point(own.state.x, own.state.y))
         other_stations = [route.project(Point(xy)) for xy in other.footprint.exterior.coords]
@@ -87,18 +82,16 @@ def inspect_driver(observation, driver):
             gap = station + bounds[0] - max(other_stations)
         if following is not None:
             gap, leader_speed = following
-            regions = []
     desired_gap = p.minimum_gap + max(0, own.state.vx * p.time_headway +
         own.state.vx * (own.state.vx - leader_speed) / (2 * sqrt(p.acceleration * p.braking)))
-    penalty = driver._gap_penalty(own.state.vx, leader_speed, gap) if following is not None else 0
+    penalty = p.gap_penalty(own.state.vx, leader_speed, gap) if following is not None else 0
     baseline = p.acceleration * (1 - (own.state.vx / p.desired_speed) ** 4 - penalty)
     baseline = float(np.clip(baseline, *own.parameters.acc_limits))
-    return dict(baseline=baseline, leader=following is not None, gap=gap, desired_gap=desired_gap,
-                regions=regions, motion=motion, own_corridor=own_corridor, other_corridor=other_corridor)
+    return dict(baseline=baseline, leader=following is not None, gap=gap, desired_gap=desired_gap)
 
 
 def record(key, example):
-    scene = make_scene(example)
+    scene = make_scene(key, example)
     env = Environment(scene)
     driver = TrafficDriver(scene.routes[scene.vehicle_routes[1]], example["parameters"])
     tracker = TrafficDriver(scene.routes[scene.vehicle_routes[0]])
@@ -144,49 +137,13 @@ def setup_map(ax, recording, view):
     return artists
 
 
-def occupancy(recording, index, view, acceleration):
-    perceived = recording["perceptions"][index][view]
-    regions = perceived["regions"]
-    if not regions:
-        return None
-    own = recording["observations"][index][view].vehicle
-    other_speed = perceived["motion"].speed
-    baseline = perceived["baseline"] if view == 1 else recording["commands"][index, view]
-
-    def windows(region, command):
-        own_window = (arrival_time(region.entry, own.state.vx, command, own.parameters.vx_limits[1]),
-                      arrival_time(region.exit, own.state.vx, command, own.parameters.vx_limits[1]))
-        other_window = (arrival_time(region.other_entry, other_speed), arrival_time(region.other_exit, other_speed))
-        return own_window, other_window
-
-    active = []
-    for region in regions:
-        own_window, other_window = windows(region, baseline)
-        if not (own_window[1] <= other_window[0] or other_window[1] <= own_window[0]):
-            active.append(region)
-    region = min(active or regions, key=lambda patch: patch.entry)
-    own_window, other_window = windows(region, acceleration)
-    return region, own_window, other_window
-
-
-def paint_map(ax, recording, index, view, artists, show_zone):
+def paint_map(ax, recording, index, view, artists):
     observation = recording["observations"][index][view]
-    perceived = recording["perceptions"][index][view]
     own = observation.vehicle
     transform = world_to_view(own, ax)
     for artist in artists:
         artist.set_transform(transform)
     dynamic = []
-    if show_zone:
-        dynamic += plot_polygon(ax, perceived["own_corridor"], facecolor="none", edgecolor=COLORS[view], linewidth=1.5)
-        if perceived["motion"] is not None:
-            dynamic += plot_polygon(ax, perceived["other_corridor"], facecolor="none", edgecolor=COLORS[1 - view], linewidth=0.8)
-            dynamic.extend(ax.plot(*perceived["motion"].path.xy, color=COLORS[1 - view], linestyle=":", linewidth=1.5))
-        zone = unary_union([patch.region for patch in perceived["regions"]])
-        dynamic += plot_polygon(ax, zone, facecolor="white", edgecolor=EGO, hatch="////", linewidth=0.7)
-        selected = occupancy(recording, index, view, recording["commands"][index, view])
-        if selected is not None:
-            dynamic += plot_polygon(ax, selected[0].region, facecolor="none", edgecolor=EGO, linewidth=2.2)
     bodies = [(view, own.footprint, (own.state.x, own.state.y))]
     bodies += [(other.identifier, other.footprint, other.position) for other in observation.neighbors]
     for identifier, footprint, position in bodies:
@@ -199,28 +156,13 @@ def paint_map(ax, recording, index, view, artists, show_zone):
     return dynamic
 
 
-def window_label(window):
-    start, end = window
-    if not isfinite(start):
-        return "wait outside"
-    return f"{start:.1f}–{end:.1f} s" if isfinite(end) else f"from {start:.1f} s"
-
-
-def decision(recording, index, acceleration, diagnostic):
+def decision(acceleration, diagnostic):
     if diagnostic["leader"]:
         return "IDM follows Ego ahead"
-    predicted = occupancy(recording, index, 1, diagnostic["baseline"])
-    if predicted is None:
-        return "No predicted overlap"
-    _, own, other = predicted
-    if own[1] <= other[0] or other[1] <= own[0]:
-        return "IDM already gives clearance"
-    _, chosen, other = occupancy(recording, index, 1, acceleration)
-    if chosen[1] <= other[0] + 1e-8:
-        return "Pass before Ego"
-    if other[1] <= chosen[0] + 1e-8:
-        return "Let Ego pass first"
-    return "Reduce predicted overlap"
+    difference = acceleration - diagnostic["baseline"]
+    if abs(difference) < 0.01:
+        return "Free road"
+    return "Go first" if difference > 0 else "Yield"
 
 
 def draw_bottom(ax, recording, index, view, feature):
@@ -250,30 +192,16 @@ def draw_bottom(ax, recording, index, view, feature):
         ax.set_ylim(0, 40)
         ax.set_title("Gap to Ego ahead" if view == 1 else "Gap to env car behind", loc="left", fontsize=15)
         ax.legend(loc="upper right", frameon=False, fontsize=11)
-    elif feature == "ego":
+    else:
         ax.plot(times, recording["commands"][:index + 1, view], color=COLORS[view], linewidth=2)
         ax.axhline(0, color="#c9ced4", linewidth=0.8)
         ax.set_ylabel("a (m/s²)", fontsize=13)
-        ax.set_ylim(-3, 3)
+        if feature == "decision" and view == 1:
+            ax.plot(times, [p[1]["baseline"] for p in recording["perceptions"][:index+1]],
+                    color=EGO, linestyle="--", linewidth=1.4, label="IDM alone")
+            ax.legend(loc="lower left", frameon=False, fontsize=11)
+        ax.set_ylim(min(-3, recording["commands"][:, view].min() - 0.5), 3.5)
         ax.set_title("Environment response" if view == 1 else "Ego's issued command", loc="left", fontsize=15)
-    else:
-        predicted = occupancy(recording, index, view, recording["commands"][index, view])
-        ax.set_xlim(0, 8)
-        ax.set_ylim(-0.8, 1.8)
-        ax.set_yticks([1, 0], ["Own forecast", "Observed motion"], fontsize=12)
-        ax.set_xlabel("Time from this frame (s)", fontsize=13)
-        if predicted is None:
-            ax.text(0.1, 0.8, "No predicted conflict patch", transform=ax.transAxes, fontsize=16)
-        else:
-            for row, interval, color in ((1, predicted[1], COLORS[view]), (0, predicted[2], COLORS[1 - view])):
-                start, end = interval
-                if isfinite(start):
-                    ax.barh(row, max(0, min(end, 8) - start), left=start, height=0.3, color=color)
-                ax.text(0.02, 0.92 if row else 0.40, window_label(interval), transform=ax.transAxes,
-                        color=color, fontsize=13, va="top")
-        ax.grid(axis="x", color="#e4e7eb", linewidth=0.7)
-        ax.set_axisbelow(True)
-        return
     ax.set_xlim(0, recording["frames"][-1].time)
     ax.set_xlabel("Elapsed time (s)", fontsize=13)
     ax.grid(color="#e4e7eb", linewidth=0.7)
@@ -288,8 +216,7 @@ def render(key, example, recording, view):
     state_text = fig.text(0.06, 0.875, "", fontsize=18)
     status = fig.text(0.06, 0.815, "", fontsize=16, color=COLORS[view])
     map_ax = fig.add_axes([0.075, 0.38, 0.88, 0.37])
-    bottom_ax = fig.add_axes([0.27 if example["feature"] in ("zone", "decision") else 0.13, 0.085,
-                              0.65 if example["feature"] in ("zone", "decision") else 0.79, 0.17])
+    bottom_ax = fig.add_axes([0.13, 0.085, 0.79, 0.17])
     artists = setup_map(map_ax, recording, view)
     if example["feature"] == "window":
         radius = recording["observations"][0][view].radius
@@ -305,7 +232,7 @@ def render(key, example, recording, view):
             own = recording["observations"][index][view].vehicle
             for artist in dynamic:
                 artist.remove()
-            dynamic = paint_map(map_ax, recording, index, view, artists, example["feature"] not in ("idm", "window"))
+            dynamic = paint_map(map_ax, recording, index, view, artists)
             acceleration = recording["commands"][index, view]
             state_text.set_text(f"v = {own.state.vx:.1f} m/s     a = {acceleration:+.2f} m/s²")
             clock.set_text(f"t = {frame.time:.1f} s")
@@ -315,12 +242,12 @@ def render(key, example, recording, view):
                 status.set_text(f"Observation radius {seen.radius:g} m · observed neighbors: {len(seen.neighbors)}")
             elif view == 1:
                 status.set_text(f"IDM baseline {diagnostic['baseline']:+.2f} m/s² · " +
-                                decision(recording, index, acceleration, diagnostic))
+                                decision(acceleration, diagnostic))
             elif key == "ego":
                 phase = "Brake" if frame.time < 2 else "Hold speed" if frame.time < 4 else "Accelerate" if frame.time < 6 else "Hold speed"
-                status.set_text(f"Ego command: {phase.lower()} · route tracking follows the ramp")
+                status.set_text(f"Ego command: {phase.lower()} · scripted lane change")
             else:
-                status.set_text(f"Ego command: hold {example['speeds'][0]:g} m/s · follow assigned route")
+                status.set_text(f"Ego command: hold {example['speeds'][0]:g} m/s · track own path")
             draw_bottom(bottom_ax, recording, index, view, example["feature"])
             fig.canvas.draw()
             rgb = np.asarray(fig.canvas.buffer_rgba())[:, :, :3]
@@ -339,7 +266,7 @@ def window_figure(recording):
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.6))
     for ax, view in zip(axes, (1, 0)):
         artists = setup_map(ax, recording, view)
-        paint_map(ax, recording, index, view, artists, False)
+        paint_map(ax, recording, index, view, artists)
         for label in ax.texts:
             x, y = label.get_position()
             label.set_position((x, y + (7 if label.get_text() == "Ego" else -7)))
@@ -352,25 +279,6 @@ def window_figure(recording):
         ax.tick_params(labelsize=11)
     fig.tight_layout(pad=1.8, w_pad=3)
     fig.savefig(ASSETS / "observation_windows.svg")
-    plt.close(fig)
-
-
-def zone_figure(recording):
-    active = [i for i, perceived in enumerate(recording["perceptions"]) if perceived[1]["regions"]]
-    indices = (0, active[0] + min(5, active[-1] - active[0]), min(active[-1] + 10, len(recording["frames"]) - 1))
-    fig, axes = plt.subplots(3, 2, figsize=(12.8, 7.6))
-    for row, index in enumerate(indices):
-        time = recording["frames"][index].time
-        for column, view in enumerate((1, 0)):
-            ax = axes[row, column]
-            artists = setup_map(ax, recording, view)
-            paint_map(ax, recording, index, view, artists, True)
-            ax.set_title(f"{'Env driver' if view == 1 else 'Ego'} · t = {time:.1f} s", loc="left", fontsize=14)
-            ax.tick_params(labelsize=10)
-            ax.xaxis.label.set_fontsize(11)
-            ax.yaxis.label.set_fontsize(11)
-    fig.tight_layout(pad=1.8, h_pad=2, w_pad=2)
-    fig.savefig(ASSETS / "zone_perspectives.svg")
     plt.close(fig)
 
 
@@ -387,8 +295,6 @@ def main():
                              acceleration=round(float(recording["commands"][index, 1]), 3), time=round(recording["frames"][index].time, 1))
         if key == "window":
             window_figure(recording)
-        elif key == "zone":
-            zone_figure(recording)
         for view in (1, 0):
             render(key, example, recording, view)
         print(f"{key}: both views share one collision-free rollout", flush=True)

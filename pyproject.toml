@@ -42,6 +42,9 @@ dev = ["ipykernel>=6.29,<8"]
 [tool.setuptools.packages.find]
 include = ["highway_rl*"]
 
+[tool.setuptools.package-data]
+"highway_rl.simulation" = ["data/*.xml"]
+
 [tool.uv]
 cache-dir = ".uv-cache"
 exclude-dependencies = ["dg-commonroad-drivability-checker"]

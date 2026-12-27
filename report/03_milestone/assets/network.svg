@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 338" role="img" aria-labelledby="title desc">
+  <title id="title">A2C actor and critic networks</title>
+  <desc id="desc">Four groups of 40 features form a 160-dimensional observation. The actor and critic each have two independent fully connected layers of 128 units with ReLU activation. The actor maps nine logits through softmax to nine action probabilities. The critic has one linear output, the state value V(s).</desc>
+  <style>
+    text { font: 18px Arial, Helvetica, sans-serif; fill: #202020; text-anchor: middle }
+    .branch { text-anchor: start; font-size: 17px; letter-spacing: 1px }
+    rect, path { fill: none; stroke: #282828; stroke-width: 1.3 }
+    .link { marker-end: url(#arrow) }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <polygon points="0,0 9,4 0,8" fill="#282828"/>
+    </marker>
+    <g id="hidden">
+      <rect width="150" height="80"/>
+      <text x="75" y="34">Dense 128</text>
+      <text x="75" y="59">ReLU</text>
+    </g>
+    <g id="layers">
+      <use href="#hidden"/>
+      <use href="#hidden" x="190"/>
+      <rect x="380" width="150" height="80"/>
+      <rect x="570" width="150" height="80"/>
+      <path class="link" d="M150 40h39"/>
+      <path class="link" d="M340 40h39"/>
+      <path class="link" d="M530 40h39"/>
+    </g>
+  </defs>
+
+  <rect width="980" height="338" style="fill:#fff;stroke:none"/>
+  <g transform="translate(12 105)">
+    <text x="80" y="-16">Observation</text>
+    <rect width="160" height="128"/>
+    <path d="M0 32h160 M0 64h160 M0 96h160"/>
+    <text x="80" y="22">40 features</text>
+    <text x="80" y="54">40 features</text>
+    <text x="80" y="86">40 features</text>
+    <text x="80" y="118">40 features</text>
+    <text x="80" y="156">160 inputs</text>
+  </g>
+  <path d="M172 169h38"/>
+  <path class="link" d="M210 169V95h37"/>
+  <path class="link" d="M210 169V243h37"/>
+  <circle cx="210" cy="169" r="2.6" fill="#282828"/>
+
+  <g transform="translate(248 55)">
+    <text class="branch" y="-14">ACTOR</text>
+    <use href="#layers"/>
+    <text x="455" y="34">9 logits</text>
+    <text x="455" y="59">Softmax</text>
+    <text x="645" y="34">9 action</text>
+    <text x="645" y="59">probabilities</text>
+  </g>
+  <g transform="translate(248 203)">
+    <text class="branch" y="-14">CRITIC</text>
+    <use href="#layers"/>
+    <text x="455" y="46">Linear 1</text>
+    <text x="645" y="34">State value</text>
+    <text x="645" y="59">V(s)</text>
+  </g>
+</svg>

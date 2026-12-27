@@ -3,7 +3,7 @@
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from itertools import combinations
-from math import atan2, cos, hypot, sin
+from math import cos, hypot, sin
 
 from highway_rl.simulation.dynamics import Control, State
 from highway_rl.simulation.scene import Scene
@@ -51,29 +51,27 @@ class Environment:
         )
 
     def observe(self, vehicle_index: int, radius: float = 60.0) -> Observation:
-        """Observe nearby bodies; estimate velocity and turn rate from visible poses."""
+        """Observe nearby bodies; estimate velocity from visible poses."""
         own = self.vehicles[vehicle_index]
         previous = self.frames[-2].states if len(self.frames) > 1 else None
         neighbors = []
         for index, vehicle in enumerate(self.vehicles):
             if index == vehicle_index:
                 continue
-            xmin, ymin, xmax, ymax = vehicle.geometry.outline_as_polygon.bounds
+            xmin, ymin, xmax, ymax = vehicle.bounds
             offset = (xmin + xmax) / 2
             state = vehicle.state
             position = (state.x + offset * cos(state.psi), state.y + offset * sin(state.psi))
             if hypot(position[0] - own.state.x, position[1] - own.state.y) > radius:
                 continue
             velocity = (state.vx * cos(state.psi), state.vx * sin(state.psi))
-            yaw_rate = 0.0
             if previous is not None:
                 old = previous[index]
                 old_position = (old.x + offset * cos(old.psi), old.y + offset * sin(old.psi))
                 old_own = previous[vehicle_index]
                 if hypot(old_position[0] - old_own.x, old_position[1] - old_own.y) <= radius:
                     velocity = tuple((now - before) / self.dt for now, before in zip(position, old_position))
-                    yaw_rate = atan2(sin(state.psi - old.psi), cos(state.psi - old.psi)) / self.dt
             neighbors.append(ObservedVehicle(
-                index, position, velocity, state.psi, xmax - xmin, ymax - ymin, yaw_rate,
+                index, position, velocity, state.psi, xmax - xmin, ymax - ymin,
             ))
         return Observation(vehicle_index, replace(own, state=replace(own.state)), tuple(neighbors), radius)
