@@ -1,0 +1,41 @@
+\input{sections/abstract}
+
+\begin{IEEEkeywords}
+Highway merging, reinforcement learning, hierarchical control, goal-conditioned driving.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Highway merging requires a controller to select a gap, regulate speed relative to the vehicles bounding that gap, and steer across the lane boundary. A hierarchical architecture turns the last two decisions into tracking problems. Once a policy selects a gap, a speed controller brings the vehicle into position and a path tracker executes the lane change.
+
+This division of control gives reinforcement learning a useful inductive bias. A policy can learn when to merge while the controller already knows how to steer. The same structure restricts the maneuvers the policy can explore. For example, after committing to a fixed path, the vehicle can delay its lateral motion only by slowing its forward progress. A policy with direct control of steering can delay the lane change and still accelerate along the ramp.
+
+We investigated how progressively replacing hand-designed control components with learned policies affected exploration, merging performance, and behavioral flexibility. We compared three advantage actor--critic (A2C) policies. Slot selects a gap, Hybrid chooses when to merge and how to accelerate, and End-to-End controls acceleration and steering rate. We included a rule-based controller with fixed gap acceptance criteria as a baseline. We tracked how quickly each policy learned, evaluated its final performance, and replayed the same traffic scenarios to compare the gaps the policies chose.
+
+Hybrid achieved the highest mean success rate and shortest mean merge time. Its reference path connects a particular ramp to a particular lane. End-to-End achieved comparable performance without a prescribed reference path. Extending Hybrid to arbitrary starts and goals requires a rule for generating new paths. Direct control lets us keep the same two actuator commands for every route and learn how to connect each start to its goal. We used this flexibility to train a single policy for eight combinations of starting and target lanes (Fig.~\ref{fig:tasks}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Fig1_tasks.pdf}
+\caption{(a) The ego vehicle starts on the entrance ramp. The merge is complete as soon as the vehicle is fully inside the right lane with a heading error below~\degerr{}. (b) Starting on either ramp or in either highway lane, the vehicle must meet both conditions in the target lane when it first crosses $x_g$.}
+\label{fig:tasks}
+\end{figure}
+
+Our experiments revealed three main findings.
+\begin{itemize}
+    \item \textbf{Early exploration.} Even before training, policies equipped with a path tracker completed most merging maneuvers successfully. After training, direct control achieved comparable success rates and merge times without a path tracker.
+
+    \item \textbf{Behavioral flexibility.} A single goal-conditioned policy learned all eight combinations of starting and target lanes. From 94.24\% of 12,000 held-out initial states, it successfully reached both target lanes in separate trials.
+
+    \item \textbf{Generalization across traffic densities.} A policy trained exclusively in dense traffic frequently stopped on empty roads. Introducing sparse traffic and empty roads during training increased empty-road success from 15.23\% to 100\% under equal training budgets.
+\end{itemize}
+
+\section{Related Work}
+\subsection{RL-Based Highway Merging}
+Hierarchical control separates maneuver selection from vehicle control. Triest \emph{et al.}~\cite{triest} trained a high-level policy to select which vehicle to follow, thereby choosing a merging gap. A rule-based controller regulated acceleration and steering to execute the maneuver. On replayed NGSIM traffic, their hierarchical approach achieved a collision rate of 4.2\%, compared with 60.0\% for a low-level A2C policy that learned acceleration along a fixed path. Neither policy learned to steer, leaving open how direct control of both acceleration and steering would affect merging performance.
+
+The consequences of changing a trajectory depend on how traffic responds. In trajectory replay, nearby vehicles continue on their recorded paths. In cooperative merging, automated vehicles on the ramp and highway can learn to make room for one another~\cite{chen}. We studied an intermediate setting in which one vehicle learns and the other drivers can brake in response.
+
+\subsection{Goal-Conditioned Driving}
+The same traffic situation may require different driving actions depending on the driving goal. Schaul \emph{et al.}~\cite{schaul} introduced goal-conditioned value functions that estimate the expected return from the same state under different goals. Codevilla \emph{et al.}~\cite{codevilla} trained a driving policy to imitate human drivers given both camera images and navigation commands. This allowed a single policy to take different turns at the same intersection depending on the requested direction.
+
+In our setting, the goal specifies which lane the vehicle must occupy at a given distance ahead. The policy learns when to change lanes along the way.

@@ -1,0 +1,42 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,svg.path}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={From Single-Ramp Merging to Goal-Conditioned Highway Driving},
+  pdfauthor={Yunwen Li},pdfsubject={Deep Reinforcement Learning, Fall 2026, Tsinghua University}}
+\graphicspath{{assets/}}
+\newcommand{\pending}[1]{\begingroup\setlength{\fboxsep}{1.2pt}\colorbox{yellow!45}{\textbf{#1}}\endgroup}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\sdev}[2]{\ensuremath{#1\,{\pm}\,#2}}
+\newcommand{\mps}{\ensuremath{\mathrm{m/s}}}
+\newcommand{\degerr}{\ensuremath{5^{\circ}}}
+\hyphenation{high-way longi-tu-di-nal condi-tioned}
+\begin{document}
+\title{From Single-Ramp Merging\\to Goal-Conditioned Highway Driving}
+\author{\IEEEauthorblockN{Yunwen Li\quad
+{\small\href{https://github.com/li-yunwen/highway-merge-RL}{%
+\textcolor[HTML]{0969DA}{\raisebox{-.17em}{\input{assets/github-mark.tex}}\,Github Repo}}}}
+\IEEEauthorblockA{Deep Reinforcement Learning, Fall 2026\\
+Tsinghua University, Beijing, China}}
+\maketitle
+\input{sections/introduction}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/conclusion}
+
+\clearpage
+% Align the three references in each column below the heading.
+\IEEEtriggercmd{\newpage\vspace*{0.84\baselineskip}}
+\IEEEtriggeratref{4}
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography/references}
+\end{document}

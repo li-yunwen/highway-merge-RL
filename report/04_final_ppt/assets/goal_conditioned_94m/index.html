@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goal-conditioned A2C · 94M held-out replays</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;color:black;background:white;font-family:"Times New Roman",Times,"Liberation Serif",serif;padding:0 clamp(15px,3.9vw,80px) 1.5rem;max-width:1900px;font-size:clamp(16px,1.18vw,21px)}
+header,footer,.railhead,.split,.actions,.tools{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:clamp(16px,2.2vh,30px) 0 14px;border-bottom:2px solid;align-items:baseline;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,2.6vw,49px);letter-spacing:-.025em;line-height:1}header p{font-size:1.06em}header .tag{font-style:italic;padding-left:.12em;font-weight:400}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,25vw,425px);gap:clamp(26px,3vw,56px);padding-top:clamp(16px,2.2vh,30px)}
+a,button,select{font:inherit;color:black;text-underline-offset:.18em;cursor:pointer}button,select{border:0;background:white;padding:0}a:hover,button:hover{text-decoration:underline;text-decoration-thickness:2px}
+:focus-visible{outline:2px solid #111;outline-offset:2px}
+.watch{min-width:0}#stage{background:white;display:grid;width:100%;position:relative;place-items:center}
+video{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:white;cursor:pointer;max-height:max(47vh,calc(100svh - 327px))}
+video:fullscreen{max-height:100vh;width:100vw;height:100vh;object-fit:contain;background:#000}
+.tools{justify-content:flex-start;min-height:45px;padding:5px 1px 6px;border-bottom:1px solid #999;gap:clamp(9px,1.2vw,22px);font-variant-numeric:tabular-nums}
+.tools button,select{display:flex;align-items:center;justify-content:center;height:34px;min-width:28px;font-size:1em}
+.tools button:hover{background:#f0f0f0}
+svg{width:1.25em;height:1.25em;display:block;pointer-events:none}
+[hidden]{display:none!important}
+#timeline{min-width:50px;width:100%;flex:1;cursor:pointer;accent-color:black;height:5px;margin:0}
+#clock{min-width:6.1em;white-space:nowrap;text-align:center;font-size:.94em}
+#headline{font-size:clamp(23px,1.94vw,38px);line-height:1.13;letter-spacing:-.015em}
+.split{flex-wrap:wrap;margin:18px 0 7px;gap:8px}
+#meta{font-variant-numeric:tabular-nums;font-size:1em;font-style:italic}
+#note{max-width:85ch;line-height:1.33;font-size:1.08em}
+.actions{justify-content:flex-start;gap:clamp(14px,1.6vw,28px);margin-top:15px;flex-wrap:wrap}
+.actions a{display:flex;align-items:center;gap:7px}.actions svg{width:1em}
+.railhead{font-size:1.15em;border-bottom:1px solid #111;padding:0 0 10px}
+.railhead span{font-size:.87em;font-style:italic}
+nav{max-height:max(510px,calc(100svh - 190px));overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+.clip{display:grid;grid-template-columns:1.42em minmax(65px,31%) 1fr;align-items:center;gap:clamp(8px,.8vw,15px);padding:clamp(8px,1.05vh,16px) 6px;border-bottom:1px solid #d5d5d5;text-decoration:none}
+.clip img{height:auto;width:100%;object-fit:cover;border:1px solid #ddd}
+.clip .num{font-size:.96em;font-variant-numeric:tabular-nums;text-align:center;line-height:1.65}
+.clip small{font-size:.89em;display:block;margin-top:5px;white-space:nowrap}
+.clip b{line-height:1.06;font-size:1.04em;display:block}
+.clip[aria-current=true]{background:#f4f4f3;box-shadow:inset 3px 0 #111}
+.clip:hover{background:#f6f6f6;text-decoration:none}.clip:hover b{text-decoration:underline}
+footer{border-top:1px solid #888;padding-top:13px;align-items:baseline;line-height:1.4;margin-top:24px;flex-wrap:wrap}summary{cursor:pointer}details p{max-width:94ch;margin-top:.55em}
+@media(max-width:920px){header{gap:6px}header p{font-size:.95em}main{grid-template-columns:1fr;gap:24px}nav{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;max-height:none;overflow:visible}video{max-height:none}.clip{padding:10px 6px}.tools{gap:10px}.split{margin-top:14px}}
+@media(max-width:625px){nav{display:block}header{padding-bottom:12px}.tools{gap:6px}#clock{font-size:.86em;min-width:4.7em}.tools select{width:3.4em;font-size:.87em}.actions{font-size:.95em}.clip{grid-template-columns:1.6em 103px 1fr}.clip small{font-size:.95em}.clip b{font-size:1.14em}.tools button{min-width:22px}#note{font-size:1em}}
+</style>
+</head>
+<body>
+<header><h1>Goal-conditioned A2C <span class="tag">Held-out replays</span></h1><p>Mixed traffic &nbsp;·&nbsp; 94M decisions &nbsp;·&nbsp; Training seed 0</p></header>
+<main>
+<article class="watch">
+<div id="stage"><video id="film" playsinline muted loop controls preload="auto" poster="01_Opening.jpg" src="01_Opening.mp4"></video></div>
+<div class="tools">
+<button id="play" aria-label="Play or pause" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="start" d="M5 2L22 12 5 22Z"/><path id="pause" hidden d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg></button>
+<button id="restart" title="Replay from the beginning (R)" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 10a8.6 8.6 0 1 1 1 7M3 4v7h7"/></svg></button>
+<input id="timeline" type="range" min="0" max="14" step=".01" value="0" aria-label="Playback position">
+<span id="clock">0.0 / 14.0 s</span>
+<select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div>
+<div class="split"><h2 id="headline"></h2><span id="meta"></span></div>
+<p id="note"></p>
+<div class="actions"><a id="save" href="01_Opening.mp4" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>Save MP4</a><a id="open" href="01_Opening.mp4" target="_blank">Open MP4</a><a id="opening" href="opening.html" target="_blank">Play opening film</a></div>
+</article>
+<aside><div class="railhead"><b>Scene selection</b><span>9 films</span></div><nav aria-label="Choose a replay"><a class="clip" href="#01" data-i="0"><span class="num">01</span><img width="128" height="72" src="01_Opening.jpg" alt=""><span><b>Opening film</b><small>Road 1091 &nbsp;·&nbsp; 13.1 s</small></span></a><a class="clip" href="#02" data-i="1"><span class="num">02</span><img width="128" height="72" src="02_Two_Goals.jpg" alt=""><span><b>Opposite goals</b><small>Road 1782 &nbsp;·&nbsp; 15.4 s</small></span></a><a class="clip" href="#03" data-i="2"><span class="num">03</span><img width="128" height="72" src="03_Three_Densities.jpg" alt=""><span><b>Traffic density</b><small>Road 1091 &nbsp;·&nbsp; 13.1 s</small></span></a><a class="clip" href="#04" data-i="3"><span class="num">04</span><img width="128" height="72" src="04_Main_Lane.jpg" alt=""><span><b>Right lane start</b><small>Road 1284 &nbsp;·&nbsp; 11.7 s</small></span></a><a class="clip" href="#05" data-i="4"><span class="num">05</span><img width="128" height="72" src="05_Slowdown.jpg" alt=""><span><b>Yielding</b><small>Road 1855 &nbsp;·&nbsp; 15.9 s</small></span></a><a class="clip" href="#06" data-i="5"><span class="num">06</span><img width="128" height="72" src="06_Pass.jpg" alt=""><span><b>Passing</b><small>Road 1547 &nbsp;·&nbsp; 13.8 s</small></span></a><a class="clip" href="#07" data-i="6"><span class="num">07</span><img width="128" height="72" src="07_Overtake_or_follow.jpg" alt=""><span><b>Timeout</b><small>Road 1487 &nbsp;·&nbsp; 20.0 s</small></span></a><a class="clip" href="#08" data-i="7"><span class="num">08</span><img width="128" height="72" src="08_Collision.jpg" alt=""><span><b>Collision</b><small>Road 1289 &nbsp;·&nbsp; 10.8 s</small></span></a><a class="clip" href="#09" data-i="8"><span class="num">09</span><img width="128" height="72" src="09_Goal_miss.jpg" alt=""><span><b>Goal miss</b><small>Road 1655 &nbsp;·&nbsp; 10.0 s</small></span></a></nav></aside>
+</main>
+<footer><details><summary>Test protocol and playback</summary>
+<p>These selected examples come from a fixed Mixed Traffic policy at 94 million decisions. The test used road seeds 1000–1999, eight start–goal combinations per road and three traffic densities. The orange car is Ego. The lavender marker spans its requested lane at the goal. Brake lights reflect deceleration.</p>
+<p>The policy uses deterministic actions at 10 Hz. Motion is interpolated between simulator states. In a comparison, all panels start together and each freezes on its first terminal event. A successful crossing requires the full vehicle inside its target lane and an absolute heading error below 5° within 20 seconds.</p>
+<p>Press Space to pause, F for full screen, R to restart, and the left or right arrow to change clips. The opening film also plays offline as a standalone HTML file.</p>
+</details><a href="episodes.csv" download>Episode data (CSV)</a></footer>
+<script>
+const data=[{"name": "01_Opening", "file": "01_Opening.mp4", "road": 1091, "title": "A gap on the far side", "note": "Ego slows from 10.7 to 2.8 m/s as a car passes in the far lane. It crosses the second divider at 9.0 s and accelerates to 11.9 m/s at the goal.", "poster": 4.9, "fps": 60, "tracks": [{"origin": "Lower ramp", "target": "Left", "density": "Dense", "goal_x": 85.27541309062907, "goal_y": 3.5, "entry": 57.6953006117575, "end": 13.1, "status": "success"}], "end": 13.1, "id": "01", "label": "Opening film", "picture": "01_Opening.jpg"}, {"name": "02_Two_Goals", "file": "02_Two_Goals.mp4", "road": 1782, "title": "Same start, different goals", "note": "Both runs begin on the upper ramp with identical traffic. At 8 s, both cars are in the left lane. Only the car with the right-lane goal continues across.", "poster": 8.1, "fps": 30, "tracks": [{"origin": "Upper ramp", "target": "Left", "density": "Dense", "goal_x": 82.53854392840282, "goal_y": 3.5, "entry": 100.10382225107065, "end": 15.4, "status": "success"}, {"origin": "Upper ramp", "target": "Right", "density": "Dense", "goal_x": 82.53854392840282, "goal_y": 0.0, "entry": 100.10382225107065, "end": 14.6, "status": "success"}], "end": 15.4, "id": "02", "label": "Opposite goals", "picture": "02_Two_Goals.jpg"}, {"name": "03_Three_Densities", "file": "03_Three_Densities.mp4", "road": 1091, "title": "One trip, three traffic densities", "note": "The opening trip under three traffic conditions. At 5.5 s Ego has finished on the empty road and has covered only 31.3 m in dense traffic.", "poster": 5.5, "fps": 30, "tracks": [{"origin": "Lower ramp", "target": "Left", "density": "Empty", "goal_x": 85.27541309062907, "goal_y": 3.5, "entry": 57.6953006117575, "end": 5.5, "status": "success"}, {"origin": "Lower ramp", "target": "Left", "density": "Sparse", "goal_x": 85.27541309062907, "goal_y": 3.5, "entry": 57.6953006117575, "end": 9.4, "status": "success"}, {"origin": "Lower ramp", "target": "Left", "density": "Dense", "goal_x": 85.27541309062907, "goal_y": 3.5, "entry": 57.6953006117575, "end": 13.1, "status": "success"}], "end": 13.1, "id": "03", "label": "Traffic density", "picture": "03_Three_Densities.jpg"}, {"name": "04_Main_Lane", "file": "04_Main_Lane.mp4", "road": 1284, "title": "Stay right or move left", "note": "Ego starts between two cars in the right lane. With the goal on the left, it changes lanes and reaches the line almost level with its former leader.", "poster": 7.3, "fps": 30, "tracks": [{"origin": "Right lane", "target": "Right", "density": "Dense", "goal_x": 97.32578046073654, "goal_y": 0.0, "entry": 71.64189615599759, "end": 11.7, "status": "success"}, {"origin": "Right lane", "target": "Left", "density": "Dense", "goal_x": 97.32578046073654, "goal_y": 3.5, "entry": 71.64189615599759, "end": 10.6, "status": "success"}], "end": 11.7, "id": "04", "label": "Right lane start", "picture": "04_Main_Lane.jpg"}, {"name": "05_Slowdown", "file": "05_Slowdown.mp4", "road": 1855, "title": "Slowing down to merge", "note": "Ego slows to 1.6 m/s. A car draws level in the left lane and moves ahead. Ego accelerates into that lane and reaches the goal at 8.4 m/s.", "poster": 3.2, "fps": 30, "tracks": [{"origin": "Upper ramp", "target": "Left", "density": "Dense", "goal_x": 83.6847802781165, "goal_y": 3.5, "entry": 96.40733273622318, "end": 15.9, "status": "success"}], "end": 15.9, "id": "05", "label": "Yielding", "picture": "05_Slowdown.jpg"}, {"name": "06_Pass", "file": "06_Pass.mp4", "road": 1547, "title": "A pass at the finish", "note": "A car in the right lane passes early. Ego moves across from the upper ramp, accelerates and clears a slower car in the left lane just as it reaches the goal.", "poster": 12.7, "fps": 30, "tracks": [{"origin": "Upper ramp", "target": "Right", "density": "Dense", "goal_x": 122.55541234640276, "goal_y": 0.0, "entry": 51.41921932104885, "end": 13.8, "status": "success"}], "end": 13.8, "id": "06", "label": "Passing", "picture": "06_Pass.jpg"}, {"name": "07_Overtake_or_follow", "file": "07_Overtake_or_follow.mp4", "road": 1487, "title": "Changing lanes or following", "note": "With a right-lane goal, Ego passes the car it started behind. With a left-lane goal, it stays behind and is still 8.3 m short when the 20 s limit expires.", "poster": 11.9, "fps": 30, "tracks": [{"origin": "Left lane", "target": "Right", "density": "Dense", "goal_x": 126.9056719731136, "goal_y": 0.0, "entry": 125.60648038693026, "end": 15.2, "status": "success"}, {"origin": "Left lane", "target": "Left", "density": "Dense", "goal_x": 126.9056719731136, "goal_y": 3.5, "entry": 125.60648038693026, "end": 20.0, "status": "timeout"}], "end": 20.0, "id": "07", "label": "Timeout", "picture": "07_Overtake_or_follow.jpg"}, {"name": "08_Collision", "file": "08_Collision.mp4", "road": 1289, "title": "A collision on the second crossing", "note": "The right-lane goal is reached. In the lower panel, Ego moves toward the left lane and makes contact with the car just ahead at 7.7 s.", "poster": 7.7, "fps": 30, "tracks": [{"origin": "Lower ramp", "target": "Right", "density": "Dense", "goal_x": 87.48871081022756, "goal_y": 0.0, "entry": 64.72483469260644, "end": 10.8, "status": "success"}, {"origin": "Lower ramp", "target": "Left", "density": "Dense", "goal_x": 87.48871081022756, "goal_y": 3.5, "entry": 64.72483469260644, "end": 7.7, "status": "collision"}], "end": 10.8, "id": "08", "label": "Collision", "picture": "08_Collision.jpg"}, {"name": "09_Goal_miss", "file": "09_Goal_miss.mp4", "road": 1655, "title": "Across the line, still turning", "note": "In the lower panel, Ego crosses with a heading error of 5.8°. Success requires an error below 5° and the entire vehicle inside the requested lane.", "poster": 9.95, "fps": 30, "tracks": [{"origin": "Lower ramp", "target": "Right", "density": "Dense", "goal_x": 93.27438984595877, "goal_y": 0.0, "entry": 135.68827242742853, "end": 6.9, "status": "success"}, {"origin": "Lower ramp", "target": "Left", "density": "Dense", "goal_x": 93.27438984595877, "goal_y": 3.5, "entry": 135.68827242742853, "end": 10.0, "status": "miss"}], "end": 10.0, "id": "09", "label": "Goal miss", "picture": "09_Goal_miss.jpg"}];
+const by=id=>document.getElementById(id), film=by('film'), seek=by('timeline'), links=[...document.querySelectorAll('.clip')];
+let selected=-1;
+function showPlay(){by('start').style.display=film.paused?'':'none';by('pause').style.display=film.paused?'none':''}
+by('pause').removeAttribute('hidden');film.controls=false;
+function time(){const duration=Number.isFinite(film.duration)?film.duration:0;seek.max=duration||1;seek.value=film.currentTime;by('clock').textContent=film.currentTime.toFixed(1)+' / '+duration.toFixed(1)+' s'}
+function playback(){film.play().catch(()=>{showPlay()})}
+function toggle(){film.paused?playback():film.pause()}
+function fullscreen(){if(document.fullscreenElement){document.exitFullscreen()}else if(film.requestFullscreen){film.requestFullscreen().catch(()=>{film.controls=true})}else if(film.webkitEnterFullscreen){film.webkitEnterFullscreen()}else{window.open(film.src)}}
+function pick(k,write=true){
+ k=(k+data.length)%data.length;
+ const item=data[k],t=item.tracks[0], id=item.id;
+ const first=selected===-1;selected=k;
+ links.forEach((l,i)=>{if(k===i)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')});
+ by('headline').textContent=item.title;
+ let kind=item.tracks.length===3?'Three densities':t.density;
+ let trip=item.tracks.length===2?t.origin:t.origin+' → '+t.target.toLowerCase()+' lane';
+ by('meta').textContent='Road '+item.road+' · '+kind+' · '+trip+' · '+t.goal_x.toFixed(1)+' m';
+ by('note').textContent=item.note;
+ by('open').href=item.file;by('save').href=item.file;by('opening').hidden=k!==0;
+ film.poster=item.picture;film.setAttribute('aria-label',item.title);
+ if(film.getAttribute('src')!==item.file){film.src=item.file;film.load()}else{film.currentTime=0}
+ if(write&&location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch{}}
+ film.playbackRate=Number(by('rate').value);
+ time();showPlay();
+ if(!first||!matchMedia('(prefers-reduced-motion: reduce)').matches)playback();
+ if(!first&&matchMedia('(max-width:920px)').matches){by('stage').scrollIntoView({block:'start'})}
+ if(matchMedia('(min-width:921px)').matches){const rail=links[k].parentElement,el=links[k];let delta=el.getBoundingClientRect().top-rail.getBoundingClientRect().top;if(delta<0)rail.scrollTop+=delta;else if(delta+el.offsetHeight>rail.clientHeight)rail.scrollTop+=delta+el.offsetHeight-rail.clientHeight}
+}
+links.forEach((l,i)=>l.onclick=e=>{e.preventDefault();pick(i)});
+film.onplay=film.onpause=showPlay;
+film.ontimeupdate=time;
+film.onloadedmetadata=()=>{film.playbackRate=Number(by('rate').value);time()};
+by('rate').onchange=e=>film.playbackRate=Number(e.target.value);
+seek.oninput=()=>{if(film.readyState)film.currentTime=Number(seek.value);time()};
+by('restart').onclick=()=>{film.currentTime=0;playback()};
+by('play').onclick=film.onclick=toggle;
+by('full').onclick=fullscreen;
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||['SELECT','INPUT'].includes(e.target.tagName))return;
+ if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+ if(e.key.toLowerCase()==='f')fullscreen();
+ if(e.key.toLowerCase()==='r')by('restart').click();
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pick(selected+(e.key==='ArrowLeft'?-1:1))}
+});
+function hash(){const i=data.findIndex(r=>'#'+r.id===location.hash);pick(Math.max(i,0),false)}
+window.onhashchange=hash;hash();
+</script>
+</body></html>

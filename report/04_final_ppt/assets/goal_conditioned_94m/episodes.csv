@@ -1,0 +1,17 @@
+file,panel,training,million,road,origin,target,density,goal_x_m,status,seconds,end_x_m,end_heading_deg,start_speed_mps,min_speed_mps,end_speed_mps
+01_Opening.mp4,1,Mixed,94,1091,Lower ramp,Left,Dense,85.27541309062907,success,13.1,86.11170062123139,0.072,10.687,2.767,11.878
+02_Two_Goals.mp4,1,Mixed,94,1782,Upper ramp,Left,Dense,82.53854392840282,success,15.4,82.59630251081063,-0.773,11.898,2.839,6.749
+02_Two_Goals.mp4,2,Mixed,94,1782,Upper ramp,Right,Dense,82.53854392840282,success,14.6,82.80477562702673,0.207,11.898,2.917,9.853
+03_Three_Densities.mp4,1,Mixed,94,1091,Lower ramp,Left,Empty,85.27541309062907,success,5.5,85.52194283584626,0.26,10.687,10.687,18.98
+03_Three_Densities.mp4,2,Mixed,94,1091,Lower ramp,Left,Sparse,85.27541309062907,success,9.4,85.84779505796412,0.179,10.687,8.268,9.239
+03_Three_Densities.mp4,3,Mixed,94,1091,Lower ramp,Left,Dense,85.27541309062907,success,13.1,86.11170062123139,0.072,10.687,2.767,11.878
+04_Main_Lane.mp4,1,Mixed,94,1284,Right lane,Right,Dense,97.32578046073654,success,11.7,97.90925802554463,0.185,9.945,7.007,7.198
+04_Main_Lane.mp4,2,Mixed,94,1284,Right lane,Left,Dense,97.32578046073654,success,10.6,97.48781582465573,-0.084,9.945,7.252,10.742
+05_Slowdown.mp4,1,Mixed,94,1855,Upper ramp,Left,Dense,83.6847802781165,success,15.9,84.02947357204128,-0.644,10.9,1.596,8.369
+06_Pass.mp4,1,Mixed,94,1547,Upper ramp,Right,Dense,122.55541234640276,success,13.8,123.72167550931098,0.333,11.606,5.088,14.379
+07_Overtake_or_follow.mp4,1,Mixed,94,1487,Left lane,Right,Dense,126.9056719731136,success,15.2,127.91715122662795,0.087,8.291,4.542,15.66
+07_Overtake_or_follow.mp4,2,Mixed,94,1487,Left lane,Left,Dense,126.9056719731136,timeout,20.0,118.65200622897234,-0.015,8.291,3.883,6.531
+08_Collision.mp4,1,Mixed,94,1289,Lower ramp,Right,Dense,87.48871081022756,success,10.8,87.91229461913429,-0.013,8.29,5.923,13.682
+08_Collision.mp4,2,Mixed,94,1289,Lower ramp,Left,Dense,87.48871081022756,collision,7.7,41.10500615998239,7.288,8.29,4.457,5.979
+09_Goal_miss.mp4,1,Mixed,94,1655,Lower ramp,Right,Dense,93.27438984595877,success,6.9,94.1397069061415,-0.014,9.995,9.995,15.676
+09_Goal_miss.mp4,2,Mixed,94,1655,Lower ramp,Left,Dense,93.27438984595877,miss,10.0,93.27582882299376,5.785,9.995,7.245,7.292

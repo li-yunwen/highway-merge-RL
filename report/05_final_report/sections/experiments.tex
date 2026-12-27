@@ -1,0 +1,213 @@
+\section{Experiments and Analysis}
+\label{sec:experiments}
+\subsection{Experimental Setup}
+
+\begin{table}[b]
+\caption{A2C Training Configuration}
+\label{tab:training}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& Slot / Hybrid & End-to-End & Goal A2C\\
+\midrule
+Decision rate & 2~Hz & 10~Hz & 10~Hz\\
+Parallel environments & 32 & 32 & 32\\
+Rollout per environment & 25 & 125 & 128\\
+Decisions per update & 800 & 4,000 & 4,096\\
+Discount per decision & 0.99 & $0.99^{1/5}$ & $0.99^{1/5}$\\
+Training decisions & 2M & 10M & 60M / 100M\\
+Training seeds & 0, 1, 2 & 0, 1, 2 & 0\\
+\midrule
+Optimizer & \multicolumn{3}{c}{RMSprop, learning rate $3\times10^{-4}$}\\
+Decay / $\epsilon$ & \multicolumn{3}{c}{$0.99$ / $10^{-5}$}\\
+Gradient norm limit & \multicolumn{3}{c}{0.5}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{Single-Ramp Merging Performance}
+\label{tab:merge}
+\centering\small\setlength{\tabcolsep}{9pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Controller & Success (\%) & Collision (\%) & Off road (\%) & Timeout (\%) & Merge time (s)\\
+\midrule
+Rule-based & 88.20 & 0.00 & 5.50 & 6.30 & 4.97\\
+Slot A2C & \sdev{98.67}{0.32} & \sdev{0.60}{0.46} & \sdev{0.67}{0.59} & \sdev{0.07}{0.06} & \sdev{6.18}{0.98}\\
+Hybrid A2C & \sdev{99.40}{0.53} & \sdev{0.53}{0.51} & \sdev{0.07}{0.06} & \sdev{0.00}{0.00} & \sdev{3.19}{0.23}\\
+End-to-End A2C & \sdev{98.77}{1.21} & \sdev{1.23}{1.21} & \sdev{0.00}{0.00} & \sdev{0.00}{0.00} & \sdev{3.24}{0.37}\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\footnotesize\raggedright
+\emph{Note.} A2C results show the mean $\pm$ sample standard deviation across three training seeds. Merge~times include only successful trials.
+\end{table*}
+
+Each single-ramp run used 2,500 updates (Table~I). Each update covered up to 12.5~s of simulated driving per environment. Slot and Hybrid make one decision every five simulation steps, while End-to-End makes one decision per step. All three policies use an effective discount factor of 0.99 per 0.5~s.
+
+Dense and sparse traffic have mean vehicle spacings of 43.5~m and 130.5~m, respectively. Empty roads contain only the ego vehicle.
+
+We trained two goal-conditioned policies from scratch. One saw only dense traffic. The other sampled the three densities with equal probability per episode. We compared them after 60 million decisions and continued the mixed run to 100 million. We used validation seeds 0--999 to select the checkpoint with the highest success rate in dense traffic. All controllers were evaluated deterministically under identical traffic using held-out seeds 1000--1999.
+
+For each road, we sampled $x_g$ once. Combining four starting lanes with three traffic densities gives 12 initial states.
+
+From each initial state, we ran two trials, one targeting the left lane and the other the right. We estimated 95\% confidence intervals by bootstrapping over test roads. We resampled the 1,000 roads with replacement 10,000 times, retaining all 24 trials associated with each selected road.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.48\textwidth]{training}
+\caption{Single-ramp training. Each point averages success over three seeds in a window of 50 updates. Shading spans the seed range.}
+\label{fig:training}
+\end{figure}
+
+\subsection{Control Architecture Comparison}
+
+The largest separation between the policies occurred early in training (Fig.~\ref{fig:training}). Even before the first gradient update, Slot and Hybrid achieved success rates of 81.50\% and 74.89\%, respectively, compared with 1.01\% for End-to-End. A single decision triggered a complete lateral maneuver for Slot and Hybrid. End-to-End had to coordinate a sequence of steering and acceleration commands to obtain the same terminal reward. Its success rate reached 70.8\% in updates 451--500 and 97.3\% in the last 50 updates.
+
+Despite the large differences in initial performance, all three A2C policies achieved similar success rates on held-out roads (Table~\ref{tab:merge}). Hybrid and End-to-End, both of which directly control acceleration, required roughly half the merge time of Slot despite their different steering strategies. These results suggest that longitudinal control played a greater role in determining merge time than the choice of steering controller.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.48\textwidth]{trajectories}
+\caption{On held-out road 1724, Slot and Hybrid accelerated to merge ahead of a vehicle initially 1.8~m behind. End-to-End began steering earlier but decelerated to merge behind the same vehicle. The longitudinal lead $\Delta x=x_{\mathrm{ego}}-x_{\mathrm{other}}$ is positive when the ego vehicle is ahead. The orange dashed line in the snapshots shows Hybrid's reference path.}
+\label{fig:trajectories}
+\end{figure}
+
+Similar average merge times, however, conceal differences in driving behavior. On road 1724 (Fig.~\ref{fig:trajectories}), End-to-End took longer to merge than both Slot and Hybrid. The maneuver nevertheless illustrates how direct control allows the policy to initiate lateral motion without committing to a particular gap.
+
+\begin{samepage}
+The rule-based controller, in contrast, requires sufficient clearance before initiating any lateral motion. This conservative strategy avoided collisions but may have left insufficient ramp distance to complete some merges.
+
+\end{samepage}
+
+\subsection{Goal-Conditioned Driving}
+
+End-to-End learned to merge without a prescribed path, but all single-ramp experiments shared the same starting and target lanes. To examine how the policy responded to a different starting position, we placed the ego vehicle in the left lane on road 1012.
+
+Slot and Hybrid continued to track a path designed for the lower ramp. The End-to-End policy trained with seed~0 reached the right lane in 1.8~s, approaching it from the opposite side.
+
+This behavior suggests that the policy learned a nonlinear feedback controller with a fixed lateral reference at $y=0$. To make this reference adjustable, we conditioned the policy on the desired lateral and longitudinal displacements.
+
+We evaluated the mixed-traffic policy selected after 94 million decisions, when its success rate on dense validation roads peaked at 91.80\%.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{goal_paired_1925}
+\caption{Goal-conditioned driving on held-out road 1925. Both trials shared the same initial state and reached the target lane at the goal line after 8.5~s.}
+\label{fig:goal_sequences}
+\end{figure*}
+
+\begin{samepage}
+A policy that always reaches the right lane would succeed in half of our trials even if it ignored the target lane. We therefore evaluated each initial state twice, once for each target lane. A pair is successful only if both trials succeed. Fig.~\ref{fig:goal_sequences} illustrates such a pair on road~1925.
+
+\end{samepage}
+
+\begin{table}[htb]
+\caption{Goal-Conditioned Success by Traffic Density}
+\label{tab:heldout}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c@{}}{Goals Reached}\\
+\cmidrule(l){4-6}
+Traffic & Trip success & Paired success & Both & One & Neither\\
+\midrule
+Empty & 100.00\% & 100.00\% & 4,000 & 0 & 0\\
+Sparse & 97.48\% & 95.95\% & 3,838 & 122 & 40\\
+Dense & 91.76\% & 86.78\% & 3,471 & 399 & 130\\
+\midrule
+Overall & 96.41\% & 94.24\% & 11,309 & 521 & 170\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The policy achieved 96.41\% trip success and 94.24\% paired success (Table~\ref{tab:heldout}). On empty roads, the policy completed all eight combinations of starting and target lanes with 100\% success.
+
+\begin{table}[htb]
+\caption{Success by Starting and Target Lane (\%)}
+\label{tab:routes}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Empty} & \multicolumn{2}{c}{Sparse} & \multicolumn{2}{c}{Dense}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Start & Right & Left & Right & Left & Right & Left\\
+\midrule
+Lower ramp & 100 & 100 & 98.1 & 96.7 & 96.5 & 86.9\\
+Upper ramp & 100 & 100 & 95.6 & 98.6 & 87.0 & 94.0\\
+Right lane & 100 & 100 & 97.9 & 97.6 & 94.2 & 91.2\\
+Left lane & 100 & 100 & 97.2 & 98.1 & 90.8 & 93.5\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:routes} shows success rates for all eight combinations of starting and target lanes across three traffic densities. For ramp starts, the success gap between adjacent and farther target lanes widened from zero on empty roads to 2.20 percentage points in sparse traffic and 8.30 percentage points in dense traffic (95\% CI 7.00--9.70). Collisions accounted for 129 of the 166 additional failures. These results suggest that the difficulty of reaching the farther lane arose primarily from negotiating an additional stream of traffic within the same longitudinal distance.
+
+\subsection{Generalization Across Traffic Densities}
+\label{sec:density}
+
+\begin{table}[t]
+\caption{Effect of Training Traffic Density}
+\label{tab:diagnostics}
+\renewcommand{\arraystretch}{1.15}
+\centering\small\setlength{\tabcolsep}{3.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c@{}}{Failures (count)}\\
+\cmidrule(l){3-6}
+Condition & Success & Crash & Off road & Miss & Timeout\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Dense training}}\\
+Dense traffic & 85.43\% & 765 & 19 & 296 & 86\\
+Empty road & 15.23\% & 0 & 809 & 62 & 5,911\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Mixed training}}\\
+Dense traffic & 87.64\% & 686 & 6 & 67 & 230\\
+Empty road & 100.00\% & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\footnotesize\raggedright
+\emph{Note.} Each row covers 8,000 trials (1,000 validation roads $\times$ 8 routes) after 60M training decisions.
+\end{table}
+
+The perfect success rate on empty roads was achieved only after we modified the training distribution. Our initial goal-conditioned policy was trained exclusively in dense traffic.
+
+\begin{samepage}
+\textit{Empty-road failure.} After 60 million decisions, the policy achieved 85.43\% success rate on dense validation roads. To assess out-of-distribution generalization, we evaluated the policy on empty roads. Removing all surrounding vehicles reduced success to 15.23\% (Table~\ref{tab:diagnostics}). All successful trips on empty roads targeted the left lane. The policy failed all 4,000 trials targeting the right lane, including 1,000 in which it simply had to remain there. Consequently, paired success fell to zero. Most failures resulted from timeouts, ending at speeds below 0.1~m/s.
+
+\end{samepage}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\columnwidth]{Fig8_speed}
+\caption{Ego speed on held-out road 1624 under three traffic conditions. The ego vehicle starts in the left lane and targets the right lane at $x_g=119.05$~m. The additional vehicle starts 50~m ahead or behind in the right lane and maintains the ego vehicle's initial speed of 8.41~m/s.}
+\label{fig:empty_road}
+\end{figure}
+
+Fig.~\ref{fig:empty_road} illustrates how the policy responded to the presence of another vehicle. On the empty road, the ego vehicle stopped after 31~m. Placing a single vehicle 50~m behind it in the right lane allowed it to reach the goal in 15.4~s without retraining. When the vehicle ahead moved beyond the 60~m observation range at 7.5~s, the ego vehicle began braking more sharply despite the road ahead becoming clear.
+
+\begin{samepage}
+\textit{Information accessibility.} Removing surrounding vehicles also removes a direct source of information about the ego vehicle's own motion. The bicycle model in~\eqref{eq:bicycle} expresses the ego vehicle's lateral velocity in terms of its speed, heading, and steering angle. Since other vehicles move only longitudinally, it admits two equivalent representations:
+\begin{equation}
+\dot y =
+\underbrace{v\sin\psi+\frac{v}{2}\tan\delta\cos\psi}_{\text{Ego state}}
+=
+\underbrace{10o_{v_y}}_{\text{Neighbor observation}},
+\end{equation}
+where $o_{v_y}$ is the normalized relative lateral velocity of a visible neighbor in the policy's reflected lateral coordinate system.
+
+\end{samepage}
+
+Recovering lateral velocity from the ego state requires learning a nonlinear relationship among three inputs, whereas a single neighboring vehicle observation provides it directly. Setting the relative lateral velocity inputs to zero in dense traffic reduced success from 85.43\% to 20.05\%. Road departures increased from 19 to 3,180, while only 52 trials timed out.
+
+The policy was therefore sensitive to the explicit representation of lateral velocity. Information that is recoverable from the observation may remain underutilized when a more accessible representation is available during training.
+
+\textit{Effect of training distribution.} To address the empty-road failure, we trained a second policy across all three traffic densities while keeping the observation space, network architecture, and reward function unchanged (Fig.~\ref{fig:goal_training}). Under the same training budget of 60 million decisions, mixed training increased empty-road success from 15.23\% to 100\% and dense-traffic success from 85.43\% to 87.64\% (Table~\ref{tab:diagnostics}).
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\columnwidth]{goal_training}
+\caption{Goal-conditioned training using different training traffic distributions (seed 0). Each point covers 500,000 decisions. Labels show rates at 60 million decisions for both runs and at 100 million for the mixed run. In the mixed run, the policy was trained on all three traffic densities with equal probability per episode. The dense run saw only dense traffic.}
+\label{fig:goal_training}
+\end{figure}

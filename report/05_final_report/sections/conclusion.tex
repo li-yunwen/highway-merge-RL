@@ -1,0 +1,25 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\subsection{Discussion}
+
+\emph{Control priors and exploration.} To earn the merge reward, the vehicle must steer into a gap and straighten within the lane. For Slot and Hybrid, a single decision triggers both phases. The tracker coordinates the steering corrections, making successful maneuvers easier to sample during exploration. This helps explain the early advantage of Slot and Hybrid. Once End-to-End learned to coordinate steering and acceleration, it approached Hybrid in both success rate and merge time.
+
+\textit{Traffic interaction.} The traffic model may partly explain the strong performance of Hybrid. Surrounding vehicles remain in their lanes and can brake in response to the merging vehicle. In real traffic, a following driver in the target lane may accelerate to close the gap, or another driver may change into the same gap during the merge. Slot and Hybrid can adjust their speed, but their reference paths remain fixed. End-to-End control offers the additional flexibility to revise the lateral trajectory in response to such changes.
+
+\emph{Task complexity and generalization.} A physically simpler task can be harder for a learned policy. Removing traffic eliminates the need to find a gap, yet it also sets all 32 neighbor inputs to zero at every step. This pattern occurred in only 0.014\% of the samples saved during dense training. Generalization tests should therefore include scenes in which familiar objects disappear, even when their absence removes a hazard.
+
+\subsection{Limitations}
+
+We varied traffic density and initial vehicle configurations, but all surrounding vehicles followed the IDM variant. Whether Hybrid and End-to-End would achieve comparable performance with less cooperative drivers remains unclear.
+
+Our evaluation also focused primarily on the ego vehicle. A merge that forces a following vehicle to brake sharply can still be classified as successful. Additional metrics, such as the maximum deceleration imposed on surrounding vehicles, could capture the impact of merging decisions on traffic safety and comfort.
+
+Finally, the three architectures operate at different decision frequencies, which may contribute to differences in learning efficiency. The goal-conditioned experiments also used a single training seed, leaving the variability across independent training runs unexplored.
+
+
+\section{Conclusion}
+
+Our experiments suggest that the main benefit of a prescribed reference path lies in early exploration. Slot and Hybrid achieved high success rates even before training, while End-to-End ultimately achieved success rates and merge times comparable to Hybrid. Learning longitudinal control reduced merge time, while direct steering control provided the flexibility to adapt to different starting positions and target lanes.
+
+A single goal-conditioned policy successfully learned all eight combinations of starting and target lanes. However, the empty-road experiments revealed that reducing task complexity can expose dependencies acquired during training. Simply removing surrounding vehicles caused a policy trained in dense traffic to frequently stop. Diversifying traffic density during training resolved this failure without changing the observation space or network architecture.

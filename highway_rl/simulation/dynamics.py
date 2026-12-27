@@ -1,86 +1,40 @@
-"""Kinematic bicycle dynamics, with position measured at the center of gravity.
+"""Batched kinematic bicycle dynamics at the centre of gravity."""
 
-State: (x, y, psi, vx, delta), using meters, seconds, and radians.
-vx is velocity along the car body. Inputs are acceleration and steering rate.
-Vehicle dimensions and actuator limits come from the loaded scene.
-"""
+import torch
+from torch import where
 
-from dataclasses import dataclass
-from functools import cached_property
-from math import cos, sin, tan
-
-import numpy as np
-from scipy.integrate import solve_ivp
-from shapely.geometry import Polygon
-
-from dg_commons.sim.models.vehicle import VehicleState as State
-from dg_commons.sim.models.vehicle_structures import VehicleGeometry
-from dg_commons.sim.models.vehicle_utils import VehicleParameters
+from .vehicle import AXLE_DISTANCE, MAX_STEERING_ANGLE, VMAX, WHEELBASE
 
 
-@dataclass(frozen=True)
-class Control:
-    acceleration: float = 0.0  # m/s²
-    steering_rate: float = 0.0  # rad/s
+def integrate(state, a, rate):
+    """Advance a batch of (x, y, heading, speed, steering) by 0.1 seconds."""
+    x, y, psi, v0, d0 = state
+    # The two 50 ms intervals also split at velocity and steering limits.
+    mid = torch.full_like(x, 0.05)
+    end = mid + mid
+    tv = where(a == 0, end, (where(a > 0, torch.full_like(x, VMAX), 0.0) - v0) / a).clamp(0, 0.1)
+    td = where(rate == 0, end, (rate.sign() * MAX_STEERING_ANGLE - d0) / rate).clamp(0, 0.1)
+    lo, hi = torch.minimum(tv, td), torch.maximum(tv, td)
+    cuts = (torch.minimum(lo, mid), mid.clamp(min=lo, max=hi), torch.maximum(hi, mid), end)
 
+    def slope(angle, v, d):
+        w = v * d.tan() / WHEELBASE
+        c, s = angle.cos(), angle.sin()
+        return v * c - AXLE_DISTANCE * w * s, v * s + AXLE_DISTANCE * w * c, w
 
-@dataclass
-class Vehicle:
-    state: State
-    geometry: VehicleGeometry
-    parameters: VehicleParameters
-
-    @cached_property
-    def bounds(self):
-        return self.geometry.outline_as_polygon.bounds
-
-    def derivative(self, s: np.ndarray, control: Control) -> list[float]:
-        """Return (dx/dt, dy/dt, dpsi/dt, dvx/dt, ddelta/dt)."""
-        _, _, psi, vx, delta = s
-        p = self.parameters
-        acceleration = np.clip(control.acceleration, *p.acc_limits)
-        steering_rate = np.clip(control.steering_rate, -p.ddelta_max, p.ddelta_max)
-
-        # At a physical limit, only commands pointing back inside are allowed.
-        if (vx <= p.vx_limits[0] and acceleration < 0) or (vx >= p.vx_limits[1] and acceleration > 0):
-            acceleration = 0.0
-        if (delta <= -p.delta_max and steering_rate < 0) or (delta >= p.delta_max and steering_rate > 0):
-            steering_rate = 0.0
-
-        yaw_rate = vx * tan(delta) / self.geometry.wheelbase
-        vy = self.geometry.lr * yaw_rate
-        return [
-            vx * cos(psi) - vy * sin(psi),
-            vx * sin(psi) + vy * cos(psi),
-            yaw_rate,
-            acceleration,
-            steering_rate,
-        ]
-
-    def step(self, control: Control, dt: float) -> None:
-        """Integrate one time interval with a constant control command."""
-        state, p = self.state, self.parameters
-        if state.delta == 0 and control.steering_rate == 0:
-            # Integrate the straight segment exactly, including a speed limit hit.
-            a = min(max(control.acceleration, p.acc_limits[0]), p.acc_limits[1])
-            v = min(max(state.vx + a * dt, p.vx_limits[0]), p.vx_limits[1])
-            accelerating_time = (v - state.vx) / a if a else dt
-            distance = v * dt + (state.vx - v) * accelerating_time / 2
-            self.state = State(x=state.x + distance * cos(state.psi), y=state.y + distance * sin(state.psi),
-                               psi=state.psi, vx=v, delta=0)
-            return
-        solution = solve_ivp(
-            lambda time, s: self.derivative(s, control),
-            (0.0, dt), self.state.as_ndarray(), rtol=1e-7, atol=1e-9,
-        )
-        s = solution.y[:, -1]
-        s[3] = np.clip(s[3], *self.parameters.vx_limits)
-        s[4] = np.clip(s[4], -self.parameters.delta_max, self.parameters.delta_max)
-        self.state = State.from_array(s)
-
-    @property
-    def footprint(self) -> Polygon:
-        """Car body in world coordinates, for collision checks and drawing."""
-        s = self.state
-        c, sn = cos(s.psi), sin(s.psi)
-        return Polygon([(s.x + c*x - sn*y, s.y + sn*x + c*y) for x, y in self.geometry.outline])
+    start = 0.0
+    v, d = v0, d0
+    for t in cuts:
+        h = t - start
+        vn = (v0 + a * t).clamp(0, VMAX)
+        dn = (d0 + rate * t).clamp(-MAX_STEERING_ANGLE, MAX_STEERING_ANGLE)
+        vm, dm = (v + vn) / 2, (d + dn) / 2
+        x1, y1, w1 = slope(psi, v, d)
+        x2, y2, w2 = slope(psi + h * w1 / 2, vm, dm)
+        x3, y3, w3 = slope(psi + h * w2 / 2, vm, dm)
+        x4, y4, w4 = slope(psi + h * w3, vn, dn)
+        x = x + h / 6 * (x1 + 2 * (x2 + x3) + x4)
+        y = y + h / 6 * (y1 + 2 * (y2 + y3) + y4)
+        psi = psi + h / 6 * (w1 + 2 * (w2 + w3) + w4)
+        start, v, d = t, vn, dn
+    return x, y, psi, v, d

@@ -1,0 +1,94 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Driving Tasks}
+The simulated highway has two 3.5~m lanes centered at $y=0$ (right) and $y=3.5$~m (left). The ego vehicle starts at $x=0$ with speed $v\sim\U(8,13)$~\mps, heading $\psi=0$, and steering angle $\delta=0$. Entrance ramps narrow over the final 20~m before their endpoint $E\sim\U(50,150)$~m.
+
+\emph{Single-ramp merging.} Starting on the lower ramp at $y=-3.5$~m, the ego vehicle succeeds as soon as its entire footprint lies inside the right lane with $|\psi|<\degerr$.
+
+\emph{Goal-conditioned driving.} We add a mirrored ramp at $y=7$~m. We independently and uniformly sample the starting lane and the target lane. The goal position is sampled as $x_g \sim \mathcal{U}(80,150)$~m. The vehicle must satisfy the same containment and heading criteria in the target lane when it first crosses $x_g$. Otherwise, the episode ends with a missed goal.
+
+Both tasks time out at 20~s. We represent the ego vehicle as a $4.975 \times 2.1$~m rectangle. We use this footprint to detect collisions and road departures, which terminate the episode.
+
+\subsection{Dynamics and Traffic Interaction}
+\label{sec:dynamics}
+The ego vehicle follows a kinematic bicycle model with a 3.5~m wheelbase. Let $a$ denote longitudinal acceleration and $u=\dot\delta$ the steering rate. With yaw rate $\omega=v\tan\delta/3.5$, the position midway between the axles evolves according to
+\begin{equation}
+\begin{aligned}
+\dot x&=v\cos\psi-1.75\omega\sin\psi,\\
+\dot y&=v\sin\psi+1.75\omega\cos\psi,\\
+\dot\psi&=\omega,\qquad \dot v=a,\qquad \dot\delta=u .
+\end{aligned}
+\label{eq:bicycle}
+\end{equation}
+At each 0.1~s step, the simulator limits $a$ to $[-8,5]$~m/s$^2$, $|u|$ to 0.5~rad/s, $|\delta|$ to 1~rad, and speed to $[0,130]$~km/h.
+
+Other drivers stay in their lanes and follow a variant of the Intelligent Driver Model (IDM)~\cite{idm}. Under the IDM, drivers accelerate toward their desired speed on a clear road and brake when the gap to the vehicle ahead, which overlaps the same lane, becomes too small or closes too quickly.
+
+\subsection{Observation and Goal Encoding}
+The three single-ramp policies receive the same 21-dimensional observation. Five describe the ego vehicle and its position relative to the taper,
+\begin{equation}
+o_{\rm ego}=\left(v/15,-\psi,-\delta,y/3.5,\min\{1,(E-20-x)/100\}\right).
+\end{equation}
+Two records describe the nearest car ahead and the nearest behind in the right lane within a 60~m radius. Each record contains a presence flag, relative position and velocity in two dimensions, relative heading, length, and width.
+
+The goal-conditioned policy observes both lanes and receives the longitudinal distance and lateral displacement to the goal. For target lane center $y_g$, the two inputs are
+\begin{equation}
+o_g=\big((x_g-x)/350,\,(y_g-y)/3.5\big).
+\end{equation}
+The resulting observation has $5+4\times8+2=39$ elements.
+
+\begin{figure}[b]
+\centering
+\includegraphics[width=\columnwidth]{Fig2_control.pdf}
+\caption{A2C control architectures for single-ramp merging. From left to right, the learned policy progressively replaces the conventional controllers for acceleration $a$ and steering rate $u$.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Allocation of Control}
+Fig.~\ref{fig:architecture} shows which decisions each A2C policy makes and which it leaves to hand-designed controllers.
+
+\begin{figure}[b]
+\centering
+\includegraphics[width=.96\columnwidth]{Fig3_network.pdf}
+\caption{A2C network architecture. The actor and critic receive the same observation, with 21 features for single-ramp merging and 39 for goal-conditioned driving.}
+\label{fig:network}
+\end{figure}
+
+\emph{Rule-based baseline.} Every 0.5~s the controller checks for 10~m of clearance ahead and behind, both now and after a 2.5~s constant-speed projection. A clear gap triggers a cubic path of length $\max(20,2.5v)$~meters. Proportional speed control and proportional--derivative (PD) steering execute the merge.
+
+\textit{Slot A2C.} At 2~Hz, the policy decides whether to stay on the ramp or merge into one of three gaps in the right lane. These include the gap alongside the ego vehicle and the neighboring gaps ahead and behind. A gap tracker computes acceleration at 10~Hz using the distances and relative speeds of the vehicles bounding the selected gap. A path tracker controls steering along a prescribed cubic reference path.
+
+\textit{Hybrid A2C.} At 2~Hz, the policy directly controls acceleration and decides whether to stay on the ramp or initiate the merge. Once the merge begins, the policy controls only acceleration.
+
+\textit{Path tracking.} Both Slot and Hybrid use the same path tracker to control steering at 10~Hz. Let $x_c$ and $v_c$ denote the longitudinal position and speed of the ego vehicle at the start of the merge. We define the cubic reference path as
+\begin{equation}
+\begin{aligned}
+x(q)&=x_c+\max(18,3v_c)q,\\
+y(q)&=3.5(3q^2-2q^3-1),\qquad 0\leq q\leq 1 .
+\end{aligned}
+\label{eq:cubic}
+\end{equation}
+The tracker projects the rear axle center onto the reference path and steers toward a point 8~m farther along the path. The path remains fixed throughout the merge, while acceleration determines how quickly the vehicle traverses it.
+
+\emph{End-to-End A2C.} At 10~Hz, the policy directly controls both acceleration and steering rate throughout the maneuver without a prescribed reference path.
+
+During training, the actor samples from two independent Gaussian distributions, $z_a$ for acceleration and $z_u$ for steering rate. We apply $\tanh$ to each sample and rescale the results to the actuator limits defined in Section~\ref{sec:dynamics}.
+
+\subsection{Reward and Actor--Critic Learning}
+At each 0.1~s simulation step $t$, the reward is
+\begin{equation}
+r_t=-0.01+0.005(x_{t+1}-x_t)-0.002a_t^2+b_t .
+\label{eq:reward}
+\end{equation}
+The terminal term $b_t$ is $+10$ for success, $-10$ for collision, departure, or a missed goal, $-5$ for timeout, and zero otherwise. The reward encourages forward progress and penalizes elapsed time and excessive acceleration.
+
+Separate actor and critic networks each use two 128-unit ReLU layers (Fig.~\ref{fig:network}). Slot outputs four logits for a single categorical action. Hybrid outputs two logits for the decision to wait or merge and the mean and log standard deviation of a Gaussian for $z_a$. End-to-End outputs two independent Gaussians for $z_a$ and $z_u$.
+
+We train synchronously using multi-step returns~\cite{mnih}. Let $R_k$ sum the rewards during decision $k$. We compute $G_k=R_k+\gamma G_{k+1}$ backward through the rollout and bootstrap from the critic at unfinished rollout boundaries. For advantage $A_k=G_k-V(o_k)$ and its batch-standardized value $\widehat A_k$, we minimize
+\begin{equation}
+\mathcal{L}=\E_k\!\left[-\widehat A_k\log\pi_k+\tfrac12 A_k^2-0.02\mathcal{H}_k\right],
+\end{equation}
+where $\log\pi_k$ denotes the log-likelihood of the sampled action and $\mathcal H_k$ is the estimated policy entropy. For continuous actions, $\log\pi_k$ includes the Jacobian correction for the $\tanh$ transformation and subsequent rescaling.
+
+For success, collision, road departure, or a missed goal, $G_k=R_k$. For a timeout, we bootstrap from the final observation using $G_k=R_k+\gamma V(o_{\mathrm{final}})$.

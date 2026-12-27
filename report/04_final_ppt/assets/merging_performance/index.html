@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merging performance | Held-out replays</title>
+<style>
+*{box-sizing:border-box}
+body{color:#000;background:white;margin:0 auto;width:min(96%,1700px);font:clamp(16px,1.28vw,22px)/1.33 "Times New Roman",Times,serif;padding:0 12px 36px}
+h1,h2,p{margin:0}h1{font-size:1.8em;line-height:1.1}h2{font-size:1.42em;line-height:1.13}
+header,.line,.actions{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+header{padding:20px 0 13px;border-bottom:2px solid;margin-bottom:17px}
+header p{font-style:italic;font-size:1.02em}
+main{display:grid;grid-template-columns:minmax(0,2.42fr) minmax(292px,1fr);gap:clamp(18px,2.2vw,38px)}
+article{min-width:0}.line{align-items:center;margin-bottom:13px}
+#context{white-space:nowrap;font-variant-numeric:tabular-nums}
+video{display:block;width:100%;height:auto;background:white;max-height:64vh}
+video:fullscreen{background:black;max-height:100vh}
+a,button{font:inherit;color:#000;text-underline-offset:3px}
+a:hover,button:hover{text-decoration-thickness:2px}button{background:white;border:0;padding:1px 4px;cursor:pointer;text-decoration:underline}
+button:disabled{opacity:.42;cursor:default;text-decoration:none}
+.actions{margin:10px 0 10px;border-bottom:1px solid #aaa;padding:0 0 10px}
+.controls{display:flex;align-items:center;gap:12px}#download{font-weight:bold}
+nav h2{font-size:1.24em;padding-bottom:6px;border-bottom:1px solid}
+nav a{border-bottom:1px solid #d7d7d7;display:grid;grid-template-columns:2.22em 1fr;gap:3px;align-items:baseline;text-decoration:none;padding:.43em .24em .43em .65em;position:relative;line-height:1.16}
+nav a i{font-style:normal;font-variant-numeric:tabular-nums;font-size:.92em}
+nav a:hover span{text-decoration:underline}nav a[aria-current=true]{font-weight:bold}
+nav a[aria-current=true]::before{content:"";background:#000;position:absolute;width:3px;inset:5px auto 5px 0}
+#note{font-size:1.1em;line-height:1.31;margin-bottom:.5em}
+aside{font-size:.95em;line-height:1.42;margin-top:.68em}
+details{margin-top:.65em;font-size:.94em}summary{cursor:pointer;font-weight:bold}
+details p{margin:7px 0}
+#versions{margin:.7em 0}#versions a{margin-right:1em;display:inline-block}
+@media(max-width:940px){main{grid-template-columns:1fr}header{padding-top:12px;margin-bottom:12px}body{padding:0 6px 25px}
+.line{margin-bottom:7px}video{max-height:75vh}nav a{padding-block:.65em}nav{grid-row:2}#note{font-size:1em}.controls{gap:5px}}
+
+#seek{min-width:70px;width:100%;margin:0;cursor:pointer;accent-color:#111}
+#tools{display:flex;gap:14px;align-items:center;line-height:1.2;margin-top:7px}
+#play{min-width:3.4em;text-align:left;text-decoration:none;font-weight:bold}
+#time{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.94em}
+#full{white-space:nowrap}
+@media(max-width:560px){#tools{gap:7px}#time{font-size:14px}#full{font-size:14px}}
+</style>
+<header><h1>Merging performance</h1><p>Held-out roads 1000–1999 &nbsp;·&nbsp; Final A2C policies</p></header>
+<main><article>
+<div class="line"><h2 id="heading"></h2><span id="context"></span></div>
+<video id="player" controls playsinline muted preload="auto" aria-label="Simulation replay"></video>
+<div id="tools"><button type="button" id="play">Play</button>
+<input id="seek" aria-label="Video position" type="range" min="0" max="100" step="0.01" value="0">
+<span id="time">0.0 s</span><button type="button" id="full">Full screen</button></div>
+<div class="actions"><div class="controls"><button id="previous" type="button">← Previous</button><button id="next" type="button">Next →</button><button id="restart" type="button">Replay</button></div>
+<a download id="download">Save MP4</a></div>
+<p id="note"></p>
+<p id="versions"><a href="#01">Three policies</a><a href="#01b">Slow motion with plots</a><a href="#01c">Clean slow motion</a></p>
+<aside>The orange car is Ego. The blue car identifies the same main-lane vehicle across all three views. A red ring marks contact or the point where Ego leaves the road. Each row freezes at its own finish time.</aside>
+<details><summary>Replay method and selection</summary>
+<p>Each comparison uses one held-out road seed and one training seed shared by all three policies. All runs start with the same ramp, Ego state, traffic and recorded inflow draws. Traffic reacts separately to each policy. The camera follows Ego in each view. Each row freezes at the first terminal event.</p>
+<p>Slot and Hybrid use their final 2M-decision checkpoints. End-to-End uses its final 10M-decision checkpoint. All use deterministic actions. The simulator runs at 10 Hz. Playback interpolates between measured poses at 30 fps. The brake lights indicate deceleration. The collision check uses rectangular footprints, so rounded bodywork can appear slightly separated at contact.</p>
+<p>All three succeeded in 2,923 of the 3,000 matched road and training seed combinations. These examples deliberately include uncommon failures and contrasting maneuvers. Clips 05 and 12 repeat a road with different training seeds. Clips 01b and 01c replay the same End-to-End trajectory as clip 01 at half speed.</p>
+<p>In clip 01, the blue car changes from the nearest follower to the nearest leader in the End-to-End observation at 0.8 s. The next acceleration command switches from +3.25 to −5.97 m/s². This is an observed sequence. The replay alone cannot establish why the policy changed its action.</p>
+</details>
+</article>
+<nav aria-label="Replay selection"><h2>Choose a clip</h2>
+<a href="#01"><i>01</i><span>A pause before merging behind</span></a>
+<a href="#01b"><i>01b</i><span>End-to-End with speed traces · 0.5×</span></a>
+<a href="#01c"><i>01c</i><span>End-to-End without overlays · 0.5×</span></a>
+<a href="#02"><i>02</i><span>Three clean merges in dense traffic</span></a>
+<a href="#03"><i>03</i><span>Only Slot succeeds</span></a>
+<a href="#04"><i>04</i><span>Only Hybrid succeeds</span></a>
+<a href="#05"><i>05</i><span>Only End-to-End succeeds</span></a>
+<a href="#06"><i>06</i><span>One car, two different gaps</span></a>
+<a href="#07"><i>07</i><span>A fast car passes from behind</span></a>
+<a href="#08"><i>08</i><span>End-to-End moves across too soon</span></a>
+<a href="#09"><i>09</i><span>Three collisions at the same instant</span></a>
+<a href="#10"><i>10</i><span>Slot reaches the time limit</span></a>
+<a href="#11"><i>11</i><span>Waiting for a faster car to pass</span></a>
+<a href="#12"><i>12</i><span>Same short ramp, another training seed</span></a>
+
+</nav></main>
+<script>
+const clips=[{"id": "01", "title": "A pause before merging behind", "note": "Slot and Hybrid accelerate ahead of the blue car. End-to-End starts moving left, slows its sideways motion as the car draws level, then merges behind it.", "r": 1724, "s": 2, "ramp": 126.3, "file": "01_yield_r1724_s2.mp4", "end": 5.1}, {"id": "01b", "title": "End-to-End with speed traces", "note": "As the blue car draws level, lateral velocity falls from 0.72 m/s at 0.6 s to 0.10 m/s at 1.4 s. It rises again to 1.11 m/s at 3.7 s. Ego completes the merge at 5.1 s.", "r": 1724, "s": 2, "ramp": 126.3, "file": "01b_end_to_end_r1724_s2_half_speed.mp4", "end": 5.1}, {"id": "01c", "title": "End-to-End without overlays", "note": "A clean, wide crop for slides. The blue car passes as Ego slows, then Ego moves into the space behind it. Half-speed playback, without captions or plots.", "r": 1724, "s": 2, "ramp": 126.3, "file": "01c_end_to_end_r1724_s2_clean.mp4", "end": 5.1}, {"id": "02", "title": "Three clean merges in dense traffic", "note": "All three enter the same gap behind the blue car. Hybrid and End-to-End finish together. Slot finishes 2.3 s later.", "r": 1704, "s": 0, "ramp": 103.0, "file": "02_dense_r1704_s0.mp4", "end": 5.4}, {"id": "03", "title": "Only Slot succeeds", "note": "The blue car edges ahead. Hybrid and End-to-End turn into its path. Slot waits for space behind it and completes the merge near the taper.", "r": 1209, "s": 0, "ramp": 81.2, "file": "03_slot_r1209_s0.mp4", "end": 6.9}, {"id": "04", "title": "Only Hybrid succeeds", "note": "The blue car closes from behind. Hybrid builds a lead before moving across. The other two make contact while still alongside.", "r": 1879, "s": 0, "ramp": 98.6, "file": "04_hybrid_r1879_s0.mp4", "end": 4.1}, {"id": "05", "title": "Only End-to-End succeeds", "note": "A 53 m ramp leaves little room. Slot collides with the blue car. Hybrid crosses the taper boundary. End-to-End clears the car and merges ahead.", "r": 1257, "s": 2, "ramp": 53.1, "file": "05_end_to_end_r1257_s2.mp4", "end": 3.0}, {"id": "06", "title": "One car, two different gaps", "note": "All three succeed. Slot and Hybrid fall in behind the blue car. End-to-End accelerates and merges in front of it.", "r": 1711, "s": 0, "ramp": 73.0, "file": "06_different_gaps_r1711_s0.mp4", "end": 5.1}, {"id": "07", "title": "A fast car passes from behind", "note": "The blue car starts over 5 m behind. Hybrid and End-to-End let it through and merge behind. Slot makes contact with its rear.", "r": 1508, "s": 2, "ramp": 69.4, "file": "07_rear_pass_r1508_s2.mp4", "end": 5.0}, {"id": "08", "title": "End-to-End moves across too soon", "note": "The rear car closes quickly. End-to-End collides at 1.7 s. Slot and Hybrid gain enough distance to merge ahead.", "r": 1852, "s": 1, "ramp": 86.7, "file": "08_early_merge_r1852_s1.mp4", "end": 4.0}, {"id": "09", "title": "Three collisions at the same instant", "note": "A short ramp and a car alongside. At 1.7 s, all three touch the same vehicle. The blue car is behind Slot and Hybrid but ahead of End-to-End.", "r": 1979, "s": 1, "ramp": 51.0, "file": "09_collision_r1979_s1.mp4", "end": 1.7}, {"id": "10", "title": "Slot reaches the time limit", "note": "Slot starts its lateral maneuver about 17 s into the episode. At the 20 s limit its heading is still about 9.7°, beyond the 5° success threshold.", "r": 1056, "s": 1, "ramp": 142.2, "file": "10_timeout_r1056_s1.mp4", "end": 20.0}, {"id": "11", "title": "Waiting for a faster car to pass", "note": "End-to-End stays almost parallel to the ramp while a car initially 7.7 m behind passes. Slot and Hybrid accelerate into the space ahead.", "r": 1756, "s": 2, "ramp": 132.1, "file": "11_wait_r1756_s2.mp4", "end": 5.2}, {"id": "12", "title": "Same short ramp, another training seed", "note": "Compare with clip 05. The road and initial traffic are identical. With training seed 1, Hybrid is the only policy to finish successfully.", "r": 1257, "s": 1, "ramp": 53.1, "file": "12_second_seed_r1257_s1.mp4", "end": 3.0}];
+const byId=id=>document.getElementById(id);
+const player=byId("player");
+const play=byId('play'), seek=byId('seek');
+player.controls=false;
+function syncControls(){
+ const len=Number.isFinite(player.duration)?player.duration:0;
+ seek.max=len||100;seek.value=player.currentTime;
+ byId('time').textContent=player.currentTime.toFixed(1)+' / '+len.toFixed(1)+' s';
+ play.textContent=player.paused?'Play':'Pause';
+}
+for(const ev of ['loadedmetadata','timeupdate','durationchange','pause','play','ended','seeked'])player.addEventListener(ev,syncControls);
+function toggle(){ if(player.paused)player.play().catch(()=>{});else player.pause(); }
+play.onclick=toggle;
+player.onclick=()=>{if(!player.controls)toggle()};
+seek.oninput=()=>{if(Number.isFinite(player.duration))player.currentTime=Number(seek.value)};
+byId('full').onclick=()=>{if(player.requestFullscreen)player.requestFullscreen().catch(()=>{player.controls=true});else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen();else player.controls=true};
+document.addEventListener('fullscreenchange',()=>{player.controls=Boolean(document.fullscreenElement)});
+window.addEventListener('keydown',event=>{
+ if(event.target.matches('input,button,a,video')||event.ctrlKey||event.metaKey||event.altKey)return;
+ if(event.key===' '){event.preventDefault();toggle()}
+ if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();player.pause();player.currentTime=Math.max(0,Math.min(player.duration||0,player.currentTime+(event.key==='ArrowRight' ? 0.1 : -0.1)))}
+});
+let index=-1;
+function choose(i,play) {
+ if(i<0||i>=clips.length)i=0;
+ if(index===i){if(play){player.currentTime=0;player.play().catch(()=>{})}return}
+ index=i;
+ const clip=clips[i],slow=clip.id==='01b'||clip.id==='01c';
+ byId('heading').textContent=clip.id+'  ·  '+clip.title;
+ byId('context').textContent='Road '+clip.r+' · Training seed '+clip.s+' · '+clip.ramp+' m ramp';
+ byId('note').textContent=clip.note;
+ byId('versions').hidden=i>2;
+ byId('download').href=clip.file;
+ byId('previous').disabled=i===0;
+ byId('next').disabled=i===clips.length-1;
+ document.querySelectorAll('nav a').forEach((x,j)=>x.setAttribute('aria-current',j===i?'true':'false'));
+ player.pause();
+ player.src=clip.file;
+ player.setAttribute('aria-label',clip.title+(slow?', half-speed playback':''));
+ player.load();
+ if(play)player.play().catch(()=>{});
+}
+function selected(){return clips.findIndex(x=>x.id===location.hash.slice(1))}
+function jump(i) {
+ if(i>=0&&i<clips.length){
+  history.replaceState(null,'','#'+clips[i].id);
+  choose(i,true);
+  if(window.innerWidth<=940)byId('heading').scrollIntoView({block:'start'});
+ }
+}
+document.querySelectorAll('a[href^="#"]').forEach(el=>el.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+ e.preventDefault();
+ jump(clips.findIndex(x=>'#'+x.id===el.hash));
+});
+byId('previous').onclick=()=>jump(index-1);
+byId('next').onclick=()=>jump(index+1);
+byId('restart').onclick=()=>{player.currentTime=0;player.play().catch(()=>{});};
+window.addEventListener('hashchange',()=>choose(selected(),false));
+choose(selected(),false);
+</script>
+</html>
