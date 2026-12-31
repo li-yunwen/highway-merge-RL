@@ -11,12 +11,12 @@ This division of control gives reinforcement learning a useful inductive bias. A
 
 We investigated how progressively replacing hand-designed control components with learned policies affected exploration, merging performance, and behavioral flexibility. We compared three advantage actor--critic (A2C) policies. Slot selects a gap, Hybrid chooses when to merge and how to accelerate, and End-to-End controls acceleration and steering rate. We included a rule-based controller with fixed gap acceptance criteria as a baseline. We tracked how quickly each policy learned, evaluated its final performance, and replayed the same traffic scenarios to compare the gaps the policies chose.
 
-Hybrid achieved the highest mean success rate and shortest mean merge time. Its reference path connects a particular ramp to a particular lane. End-to-End achieved comparable performance without a prescribed reference path. Extending Hybrid to arbitrary starts and goals requires a rule for generating new paths. Direct control lets us keep the same two actuator commands for every route and learn how to connect each start to its goal. We used this flexibility to train a single policy for eight combinations of starting and target lanes (Fig.~\ref{fig:tasks}).
+Hybrid achieved the highest mean success rate and shortest mean merge time. Its reference path connects a particular ramp to a particular lane. End-to-End achieved comparable performance without a prescribed reference path. Extending Hybrid to arbitrary starts and goals requires a rule for generating new paths. Direct control lets us keep the same two actuator commands for every route and learn how to connect each start to its goal. We used this flexibility to train a single goal-conditioned policy for all eight combinations of starting and target lanes (Fig.~\ref{fig:tasks}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{Fig1_tasks.pdf}
-\caption{(a) The ego vehicle starts on the entrance ramp. The merge is complete as soon as the vehicle is fully inside the right lane with a heading error below~\degerr{}. (b) Starting on either ramp or in either highway lane, the vehicle must meet both conditions in the target lane when it first crosses $x_g$.}
+\caption{(a) The ego vehicle starts on the entrance ramp. The merge is complete as soon as the vehicle is fully inside the right lane with a heading error below~\degerr{}. (b) The goal specifies a target lane and a longitudinal position $x_g$. Starting on either ramp or in either lane, the vehicle must meet both conditions in the target lane when it first crosses $x_g$.}
 \label{fig:tasks}
 \end{figure}
 
@@ -24,7 +24,7 @@ Our experiments revealed three main findings.
 \begin{itemize}
     \item \textbf{Early exploration.} Even before training, policies equipped with a path tracker completed most merging maneuvers successfully. After training, direct control achieved comparable success rates and merge times without a path tracker.
 
-    \item \textbf{Behavioral flexibility.} A single goal-conditioned policy learned all eight combinations of starting and target lanes. From 94.24\% of 12,000 held-out initial states, it successfully reached both target lanes in separate trials.
+    \item \textbf{Behavioral flexibility.} By conditioning the policy on the desired lateral and longitudinal displacements, we enabled a single policy to perform highway merging, lane keeping, and lane changing without prescribed reference trajectories.
 
     \item \textbf{Generalization across traffic densities.} A policy trained exclusively in dense traffic frequently stopped on empty roads. Introducing sparse traffic and empty roads during training increased empty-road success from 15.23\% to 100\% under equal training budgets.
 \end{itemize}
